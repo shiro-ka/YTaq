@@ -95,10 +95,10 @@
 		const links = el.querySelectorAll(CHANNEL_LINKS);
 		if (links.length || (el.dataset && el.dataset.channel)) return undefined;
 		const a = el.querySelector('a[href^="/shorts/"], a[href^="/watch?v="]');
-		const m = a && /^\/(?:shorts\/|watch\?v=)([\w-]{11})/.exec(a.getAttribute('href'));
-		if (!m) return undefined;
-		if (owners.has(m[1])) return owners.get(m[1]);
-		lookup(m[1]);
+		const id = a && YTaq.videoId(a.getAttribute('href'));
+		if (!id) return undefined;
+		if (owners.has(id)) return owners.get(id);
+		lookup(id);
 		return null;
 	}
 
