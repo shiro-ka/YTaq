@@ -48,12 +48,7 @@
 		return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 	}
 
-	function el(tag, cls, text) {
-		const e = document.createElement(tag);
-		if (cls) e.className = cls;
-		if (text != null) e.textContent = text;
-		return e;
-	}
+	const el = YTaq.el;
 
 	function watchHref(id) {
 		return '/watch?v=' + id + (resumeOn && resume[id] ? '&t=' + resume[id] + 's' : '');
@@ -257,11 +252,6 @@
 		return out;
 	}
 
-	function parseSeconds(text) {
-		if (!/^\d+(:\d{2}){1,2}$/.test(text || '')) return 0;
-		return text.split(':').reduce((sum, n) => sum * 60 + Number(n), 0);
-	}
-
 	function fromLockup(l) {
 		if (!l.contentId || (l.contentType && l.contentType !== 'LOCKUP_CONTENT_TYPE_VIDEO')) return null;
 		const meta = l.metadata && l.metadata.lockupMetadataViewModel;
@@ -283,7 +273,7 @@
 				channelName: parts[0] && parts[0][0] || '',
 				agoText,
 				detail: {
-					seconds: parseSeconds(b.text),
+					seconds: YTaq.clockSeconds(b.text) || 0,
 					liveNow: /LIVE/.test(b.badgeStyle || ''),
 					upcoming,
 					members: !!find(meta, n => n.badgeViewModel && n.badgeViewModel.badgeStyle === 'BADGE_MEMBERS_ONLY'),

@@ -6,6 +6,13 @@
 	const noop = function () {};
 	const log = DEBUG ? console.log.bind(console, '[YTaq]') : noop;
 	const warn = DEBUG ? console.warn.bind(console, '[YTaq]') : noop;
+	const report = console.warn.bind(console, '[YTaq]');
+
+	const VIDEO_ID_PATTERNS = [
+		/[?&]v=([\w-]{11})/,
+		/\/shorts\/([\w-]{11})/,
+		/\/embed\/([\w-]{11})/
+	];
 
 	function safe(fn, arg) {
 		try {
@@ -108,6 +115,28 @@
 		DEBUG,
 		log,
 		warn,
+		report,
+
+		el(tag, cls, text) {
+			const e = document.createElement(tag);
+			if (cls) e.className = cls;
+			if (text != null) e.textContent = text;
+			return e;
+		},
+
+		videoId(url) {
+			if (!url) return null;
+			for (const re of VIDEO_ID_PATTERNS) {
+				const m = url.match(re);
+				if (m) return m[1];
+			}
+			return null;
+		},
+
+		clockSeconds(text) {
+			if (!/^\d+(:\d{1,2}){1,2}$/.test(text || '')) return null;
+			return text.split(':').reduce((sum, n) => sum * 60 + Number(n), 0);
+		},
 
 		ready(cb) {
 			if (isReady) return safe(cb);

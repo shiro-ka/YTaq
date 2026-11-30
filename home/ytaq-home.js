@@ -8,21 +8,6 @@
 	let popupResume = YTaqSettings.defaults('popupResume');
 	YTaqSettings.watch('popupResume', v => { popupResume = !!v; });
 
-	const VIDEO_ID_PATTERNS = [
-		/[?&]v=([\w-]{11})/,
-		/\/shorts\/([\w-]{11})/,
-		/\/embed\/([\w-]{11})/
-	];
-
-	function getVideoId(url) {
-		if (!url) return null;
-		for (const re of VIDEO_ID_PATTERNS) {
-			const m = url.match(re);
-			if (m) return m[1];
-		}
-		return null;
-	}
-
 	const RENDERERS = 'ytd-video-renderer, ytd-rich-item-renderer, ytd-grid-video-renderer, ' +
 		'ytd-compact-video-renderer, yt-lockup-view-model, ytm-shorts-lockup-view-model, ' +
 		'ytm-shorts-lockup-view-model-v2, ytd-reel-item-renderer, .ytaq-feed-item';
@@ -86,7 +71,7 @@
 			return;
 		}
 
-		const videoId = getVideoId(href);
+		const videoId = YTaq.videoId(href);
 		if (!videoId) {
 			YTaq.log('home: skip (no video id)', href);
 			return;

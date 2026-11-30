@@ -4,7 +4,7 @@
 	const YTaq = window.YTaq;
 
 	const note = YTaq.log;
-	const noteWarn = console.warn.bind(console, '[YTaq history]');
+	const noteWarn = (...args) => YTaq.report('history', ...args);
 
 	let enabled = false;
 	YTaqSettings.watch('watchHistory', v => { enabled = !!v; });

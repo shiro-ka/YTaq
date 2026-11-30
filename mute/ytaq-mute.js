@@ -410,8 +410,7 @@
 
 	function videoIdOf(item) {
 		const a = item.querySelector('a[href*="/watch?v="], a[href^="/shorts/"]');
-		const m = a && /(?:v=|\/shorts\/)([\w-]{11})/.exec(a.getAttribute('href'));
-		return m ? m[1] : null;
+		return a && YTaq.videoId(a.getAttribute('href'));
 	}
 
 	function menuRow(videoId, item) {

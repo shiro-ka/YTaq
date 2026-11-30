@@ -13,12 +13,7 @@
 	const numberFormat = new Intl.NumberFormat(undefined, { notation: 'compact' });
 	const dateFormat = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'numeric', day: 'numeric' });
 
-	function el(tag, cls, text) {
-		const e = document.createElement(tag);
-		if (cls) e.className = cls;
-		if (text != null) e.textContent = text;
-		return e;
-	}
+	const el = YTaq.el;
 
 	const LINK_OR_TIME = /(https?:\/\/[^\s]+)|(?<![\w:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?![\w:])/g;
 
@@ -26,7 +21,7 @@
 		box.replaceChildren();
 		let at = 0;
 		for (const m of text.matchAll(LINK_OR_TIME)) {
-			const seconds = m[1] ? 0 : (Number(m[2] || 0) * 60 + Number(m[3])) * 60 + Number(m[4]);
+			const seconds = m[1] ? 0 : YTaq.clockSeconds(m[0]);
 			if (!m[1] && !(seconds <= length)) continue;
 			box.append(document.createTextNode(text.slice(at, m.index)));
 			if (m[1]) {
@@ -214,7 +209,7 @@
 					next.likeStatus = 'DISLIKE';
 				}
 			} catch (e) {
-				console.warn('[YTaq] rate', e.message);
+				YTaq.report('rate', e.message);
 			}
 			renderRating();
 		}
@@ -228,7 +223,7 @@
 				await IT().call(next.subscribed ? 'subscription/unsubscribe' : 'subscription/subscribe', { channelIds: ep.channelIds, params: ep.params });
 				next.subscribed = !next.subscribed;
 			} catch (e) {
-				console.warn('[YTaq] subscribe', e.message);
+				YTaq.report('subscribe', e.message);
 			}
 			subBtn.disabled = false;
 			renderSubscribe();
@@ -253,7 +248,7 @@
 						} catch (e) {
 							cb.checked = !cb.checked;
 							row.title = e.message;
-							console.warn('[YTaq] save', e.message);
+							YTaq.report('save', e.message);
 						}
 					});
 					const title = r.title ? (r.title.simpleText || (r.title.runs || []).map(x => x.text).join('')) : r.playlistId;

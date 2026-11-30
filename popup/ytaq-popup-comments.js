@@ -4,12 +4,7 @@
 	const YTaq = window.YTaq;
 	const IT = () => window.YTaqInnertube;
 
-	function el(tag, cls, text) {
-		const e = document.createElement(tag);
-		if (cls) e.className = cls;
-		if (text != null) e.textContent = text;
-		return e;
-	}
+	const el = YTaq.el;
 
 	function find(node, test, out) {
 		if (!node || typeof node !== 'object') return out;

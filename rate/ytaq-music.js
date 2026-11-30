@@ -7,11 +7,6 @@
 	let enabled = YTaqSettings.defaults('musicNormalRate');
 	YTaqSettings.watch('musicNormalRate', v => { enabled = !!v; });
 
-	function videoIdOf(link) {
-		const m = /[?&]v=([\w-]{11})/.exec(link.getAttribute('href') || '');
-		return m ? m[1] : null;
-	}
-
 	function hasNote(card) {
 		return [...card.querySelectorAll('yt-thumbnail-badge-view-model path')].some(p => (p.getAttribute('d') || '').startsWith(NOTE_ICON));
 	}
@@ -20,7 +15,7 @@
 		const card = e.target.closest && e.target.closest(CARDS);
 		if (!card) return;
 		const link = card.querySelector('a[href*="/watch?v="]');
-		const id = link && videoIdOf(link);
+		const id = link && window.YTaq.videoId(link.getAttribute('href'));
 		if (id) hints.set(id, hasNote(card));
 	}
 
