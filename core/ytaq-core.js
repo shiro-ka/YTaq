@@ -44,6 +44,9 @@
 		requestAnimationFrame(flushNav);
 	}
 
+	const navStartCallbacks = new Set();
+	window.addEventListener('yt-navigate-start', () => navStartCallbacks.forEach(cb => safe(cb)), true);
+
 	window.addEventListener('yt-navigate-finish', scheduleNav, true);
 	window.addEventListener('yt-page-data-updated', scheduleNav, true);
 	window.addEventListener('popstate', scheduleNav);
@@ -146,6 +149,11 @@
 		onNavigate(cb) {
 			navCallbacks.add(cb);
 			return () => navCallbacks.delete(cb);
+		},
+
+		onNavigateStart(cb) {
+			navStartCallbacks.add(cb);
+			return () => navStartCallbacks.delete(cb);
 		},
 
 		onMutation(cb) {

@@ -472,7 +472,7 @@
 		requestAnimationFrame(() => keepPosition(current));
 	}
 
-	window.addEventListener('yt-navigate-start', () => {
+	YTaq.onNavigateStart(() => {
 		const page = flexy();
 		if (hold || !page || !page.hasAttribute('show-playlist')) return;
 		if (!document.documentElement.classList.contains(PIP_CLASS)) return;
@@ -480,9 +480,9 @@
 		document.documentElement.style.setProperty('--watch-hold-height', document.documentElement.scrollHeight + 'px');
 		document.documentElement.classList.add(HOLD_CLASS);
 		keepPosition(hold);
-	}, true);
+	});
 
-	window.addEventListener('yt-navigate-finish', () => {
+	function settleHold() {
 		if (!hold) return;
 		if (location.pathname.startsWith('/watch') && playlistId() === hold.list) {
 			hold.until = performance.now() + HOLD_SETTLE_MS;
@@ -490,7 +490,7 @@
 		}
 		endHold();
 		window.scrollTo({ top: 0, behavior: 'instant' });
-	}, true);
+	}
 
 	for (const type of ['wheel', 'touchstart', 'keydown']) {
 		window.addEventListener(type, endHold, { capture: true, passive: true });
@@ -498,6 +498,7 @@
 
 	YTaq.ready(apply);
 	YTaq.onNavigate(() => {
+		settleHold();
 		syncWheel();
 		document.documentElement.classList.remove(DESC_CLASS);
 		bootStart();
