@@ -186,10 +186,9 @@
 		},
 
 		perf: {
-			names: ['perf', 'shortsHide', 'click', 'embedReferer', 'embedLogin', 'watchHistory', 'popupResume', 'popupInfo'],
+			names: ['perf', 'click', 'embedReferer', 'embedLogin', 'watchHistory', 'popupResume', 'popupInfo'],
 			render(v) {
 				for (const k of PERF_KEYS) $('perf-' + k).checked = !!v.perf[k];
-				press('.ytaq-shortsPlaces', v.shortsHide);
 				$('click').value = v.click;
 				$('embedReferer').value = v.embedReferer;
 				$('embedLogin').checked = !!v.embedLogin;
@@ -202,7 +201,6 @@
 				for (const k of PERF_KEYS) perf[k] = $('perf-' + k).checked;
 				return {
 					perf,
-					shortsHide: pressed('.ytaq-shortsPlaces'),
 					click: $('click').value,
 					embedReferer: $('embedReferer').value.trim() || S.defaults('embedReferer'),
 					embedLogin: $('embedLogin').checked,
@@ -279,7 +277,7 @@
 		},
 
 		mute: {
-			names: ['mute', 'hideWatched', 'homeHide', 'membersOnly'],
+			names: ['mute', 'hideWatched', 'shortsHide', 'homeHide', 'membersOnly'],
 			channels: [],
 			renderChannels() {
 				const box = $('muteChannels');
@@ -310,6 +308,7 @@
 				this.renderChannels();
 				$('watchedPercent').value = v.hideWatched.percent;
 				press('.ytaq-watchedPlaces', v.hideWatched.places);
+				press('.ytaq-shortsPlaces', v.shortsHide);
 				$('homeHideShelves').checked = !!v.homeHide.shelves;
 				$('homeHidePlaylists').checked = !!v.homeHide.playlists;
 				$('membersHide').checked = !!v.membersOnly.hide;
@@ -336,6 +335,7 @@
 				return {
 					mute: { words, channels: this.channels, commentWords: $('commentWords').checked },
 					hideWatched: { percent, places: pressed('.ytaq-watchedPlaces') },
+					shortsHide: pressed('.ytaq-shortsPlaces'),
 					homeHide: { shelves: $('homeHideShelves').checked, playlists: $('homeHidePlaylists').checked },
 					membersOnly: { hide: $('membersHide').checked, extra: lines($('membersExtra').value) }
 				};

@@ -47,32 +47,4 @@
 	apply(YTaqSettings.defaults('theme'));
 	YTaqSettings.watch('theme', apply);
 	YTaqSettings.watch('customCss', customCss);
-
-	function grid(on) {
-		document.documentElement.classList.toggle('ytaq-search-grid', !!on);
-	}
-
-	grid(YTaqSettings.defaults('searchGrid'));
-	YTaqSettings.watch('searchGrid', grid);
-
-	function compact(places) {
-		for (const k in places) document.documentElement.classList.toggle('ytaq-compact-' + k, !!places[k]);
-	}
-
-	function header(on) {
-		document.documentElement.classList.toggle('ytaq-card-header', !!on);
-	}
-
-	header(YTaqSettings.defaults('cardHeader'));
-	YTaqSettings.watch('cardHeader', header);
-
-	function badges(on) {
-		document.documentElement.classList.toggle('ytaq-hide-card-badges', !!on);
-	}
-
-	badges(YTaqSettings.defaults('hideCardBadges'));
-	YTaqSettings.watch('hideCardBadges', badges);
-
-	compact(YTaqSettings.defaults('compactCards'));
-	YTaqSettings.watch('compactCards', compact);
 })();

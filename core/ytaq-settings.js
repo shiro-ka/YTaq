@@ -119,6 +119,16 @@
 		onChange(name, cb);
 	}
 
+	function rootClass(name, cls) {
+		const apply = v => {
+			const list = document.documentElement.classList;
+			if (plain(v)) for (const k in v) list.toggle(cls + k, !!v[k]);
+			else list.toggle(cls, !!v);
+		};
+		apply(defaults(name));
+		watch(name, apply);
+	}
+
 	const NOT_EXPORTED = new Set(['ytaq_feed', 'ytaq_short_owners', 'ytaq_subs', 'ytaq_channel_handles', 'ytaq_innertube', 'ytaq_channel_lists', 'ytaq_playbackrate', 'ytaq_memberships', 'ytaq_sync_on', 'ytaq_sync_meta', 'ytaq_sync_status']);
 	const NOT_SYNCED = new Set(['ytaq_custom_css']);
 
@@ -130,5 +140,5 @@
 		return exported(key) && !NOT_SYNCED.has(key);
 	}
 
-	globalThis.YTaqSettings = Object.freeze({ defaults, resolve, get, set, reset, onChange, watch, exported, synced });
+	globalThis.YTaqSettings = Object.freeze({ defaults, resolve, get, set, reset, onChange, watch, rootClass, exported, synced });
 })();

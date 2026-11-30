@@ -3,6 +3,8 @@
 
 	const YTaq = window.YTaq;
 
+	YTaqSettings.rootClass('shortsHide', 'ytaq-no-shorts-');
+
 	function iconType(entry) {
 		const page = entry.wrappedJSObject || entry;
 		const icon = page.data && page.data.icon;

@@ -3,6 +3,12 @@
 
 	const YTaq = window.YTaq;
 
+	YTaqSettings.rootClass('searchGrid', 'ytaq-search-grid');
+	YTaqSettings.rootClass('cardHeader', 'ytaq-card-header');
+	YTaqSettings.rootClass('hideCardBadges', 'ytaq-hide-card-badges');
+	YTaqSettings.rootClass('compactCards', 'ytaq-compact-');
+	YTaqSettings.rootClass('homeHide', 'ytaq-home-hide-');
+
 	let clickAction = YTaqSettings.defaults('click');
 	YTaqSettings.watch('click', v => { clickAction = v; });
 	let popupResume = YTaqSettings.defaults('popupResume');

@@ -345,9 +345,7 @@
 		measure();
 	});
 
-	YTaqSettings.watch('watchRelated', v => {
-		document.documentElement.classList.toggle('ytaq-watch-related', !!v);
-	});
+	YTaqSettings.rootClass('watchRelated', 'ytaq-watch-related');
 
 	YTaqSettings.watch('watchFitInfo', v => {
 		document.documentElement.classList.toggle('ytaq-watch-fit', !!v);
