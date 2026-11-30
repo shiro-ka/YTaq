@@ -47,6 +47,7 @@
         "core/ytaq-settings.js",
         "core/ytaq-youtube.js",
         "perf/ytaq-codec.js",
+        "core/ytaq-themes.js",
         "core/ytaq-color.js",
         "theme/ytaq-theme.js",
         "core/ytaq-core.js",

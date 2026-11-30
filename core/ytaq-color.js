@@ -1,25 +1,8 @@
 (function () {
 	'use strict';
 
-	const LADDERS = {
-		dark: { bg: 0.18, panel: 0.22, item: 0.28, tint: 0.33, accent: 0.74 },
-		dim: { bg: 0.29, panel: 0.33, item: 0.39, tint: 0.44, accent: 0.80 }
-	};
-	const THEMES = {
-		hadal: { ladder: 'dark', h: 286, cs: 0.006, ar: 0.85, lift: 0.03 },
-		trench: { ladder: 'dark', h: 270, cs: 0.040, ar: 0.85, lift: 0.03, ct: 0.015 },
-		fjord: { ladder: 'dark', h: 281, cs: 0.037, ar: 0.85, lift: 0.015, ct: 0.025 },
-		shoal: { ladder: 'dim', h: 265, cs: 0.020, ar: 0.60 }
-	};
-	const ACCENTS = { clown: 55, turtle: 122, konbu: 188, jelly: 212, blue: 255, indigo: 282, coral: 308, magenta: 332, seal: 355 };
-	const SEMANTIC = {
-		dark: { error: [0.73, 22], warning: [0.82, 90], success: [0.76, 155] },
-		dim: { error: [0.85, 22], warning: [0.85, 90], success: [0.83, 155] }
-	};
-	const SEM_OFFSET = 0.15;
-	const SELECTED = 0.055;
-	const TINT_HUE = 0.05;
-	const NEAR = 0.055;
+	const { ladders: LADDERS, themes: THEMES, accents: ACCENTS, semantic: SEMANTIC, semOffset: SEM_OFFSET } = YTaqThemes;
+	const { selected: SELECTED, tintHue: TINT_HUE, semantic: NEAR } = YTaqThemes.floors;
 	const CUSTOM_BASE = 'trench';
 	const CUSTOM_ACCENT_BASE = 'blue';
 
