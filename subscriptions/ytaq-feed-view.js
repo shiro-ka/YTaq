@@ -4,7 +4,6 @@
 	const YTaq = window.YTaq;
 	const Folders = window.YTaqFolders;
 
-	const PATH = '/feed/subscriptions';
 	const PAGE = 30;
 
 	let native = false;
@@ -490,7 +489,7 @@
 	});
 
 	function onPage() {
-		return location.pathname === PATH;
+		return YTaq.page() === 'subs';
 	}
 
 	function apply() {

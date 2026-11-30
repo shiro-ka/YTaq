@@ -85,7 +85,7 @@
 	}
 
 	function setup() {
-		if (!location.pathname.startsWith('/watch')) return;
+		if (YTaq.page() !== 'watch') return;
 		YTaq.waitFor('.ytp-right-controls', addSpeedControls);
 	}
 

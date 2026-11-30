@@ -99,13 +99,13 @@
 	let currentHref = null;
 
 	function target() {
-		if (location.pathname.startsWith('/watch')) {
+		if (YTaq.page() === 'watch') {
 			const host = document.querySelector('ytd-watch-metadata #owner');
 			const link = document.querySelector('ytd-watch-metadata ytd-channel-name a');
 			return host && link ? { host, href: link.getAttribute('href'), name: link.textContent.trim() } : null;
 		}
 		const host = document.querySelector('yt-flexible-actions-view-model');
-		if (!host || !/^\/(@|channel\/|c\/|user\/)/.test(location.pathname)) return null;
+		if (!host || YTaq.page() !== 'channel') return null;
 		const h1 = document.querySelector('yt-page-header-view-model h1');
 		return { host, href: location.pathname, name: h1 ? h1.textContent.trim() : document.title.replace(/ - YouTube$/, '') };
 	}

@@ -56,7 +56,7 @@
 	}
 
 	function bootStart() {
-		if (booted || !wide || !location.pathname.startsWith('/watch')) return;
+		if (booted || !wide || !YTaq.page() === 'watch') return;
 		document.documentElement.classList.add(BOOT_CLASS);
 		bootStop();
 		bootOff = onPageChange(bootCheck);
@@ -169,7 +169,7 @@
 	let wheelOn = false;
 	function syncWheel() {
 		const classes = document.documentElement.classList;
-		const want = location.pathname.startsWith('/watch') && classes.contains(CLASS) && classes.contains('ytaq-watch-side');
+		const want = YTaq.page() === 'watch' && classes.contains(CLASS) && classes.contains('ytaq-watch-side');
 		if (want === wheelOn) return;
 		wheelOn = want;
 		if (want) window.addEventListener('wheel', onWheel, { passive: false, capture: true });
@@ -294,7 +294,7 @@
 		let clicks = 0;
 		let polls = 0;
 		const step = () => {
-			if (current !== run || !wide || !location.pathname.startsWith('/watch')) return;
+			if (current !== run || !wide || !YTaq.page() === 'watch') return;
 			const page = flexy();
 			if (page && page.hasAttribute('theater')) {
 				refit();
@@ -429,7 +429,7 @@
 		replayStop = finish;
 		const step = () => {
 			if (current !== replayRun) return finish(false);
-			if (!closeReplay || !location.pathname.startsWith('/watch')) return finish(true);
+			if (!closeReplay || !YTaq.page() === 'watch') return finish(true);
 			if (replay === null) replay = replayFromPlayer();
 			if (replay === false) return finish(true);
 			if (replay) document.documentElement.classList.add(REPLAY_HIDE_CLASS);
@@ -484,7 +484,7 @@
 
 	function settleHold() {
 		if (!hold) return;
-		if (location.pathname.startsWith('/watch') && playlistId() === hold.list) {
+		if (YTaq.page() === 'watch' && playlistId() === hold.list) {
 			hold.until = performance.now() + HOLD_SETTLE_MS;
 			return;
 		}

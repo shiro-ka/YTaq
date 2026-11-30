@@ -8,7 +8,7 @@
 	let seq = 0;
 
 	function videoIdOfPage() {
-		return location.pathname.startsWith('/watch') ? new URLSearchParams(location.search).get('v') : null;
+		return YTaq.page() === 'watch' ? new URLSearchParams(location.search).get('v') : null;
 	}
 
 	function observeRateChanges(video) {

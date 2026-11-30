@@ -11,7 +11,6 @@
 	const COMMENTS = 'ytd-comment-view-model, ytd-comment-renderer';
 	const TITLES = '#video-title, .ytLockupMetadataViewModelTitle, .ytaq-feed-title, h3';
 	const CHANNEL_LINKS = 'a[href^="/@"], a[href^="/channel/UC"]';
-	const CHANNEL_PAGE = /^\/(@[^/]+|channel\/UC[^/]+|c\/[^/]+|user\/[^/]+)(\/|$)/;
 
 	let rules = { words: [], ids: new Set(), handles: new Set(), commentWords: false, any: false };
 	const seen = new WeakMap();
@@ -192,14 +191,9 @@
 
 	function placeOf(el) {
 		if (el.classList.contains('ytaq-feed-item')) return 'feed';
-		const path = location.pathname;
-		if (path === '/') return 'home';
-		if (path === '/results') return 'search';
-		if (path === '/watch') return el.closest('#related, ytd-watch-next-secondary-results-renderer') ? 'related' : null;
-		if (path === '/feed/subscriptions') return 'subs';
-		if (CHANNEL_PAGE.test(path)) return 'channel';
-		if (path.startsWith('/hashtag/') || path.startsWith('/feed/explore') || path.startsWith('/feed/trending') || path === '/gaming') return 'explore';
-		return null;
+		const page = YTaq.page();
+		if (page === 'watch') return el.closest('#related, ytd-watch-next-secondary-results-renderer') ? 'related' : null;
+		return page;
 	}
 
 	function percentOf(el) {
@@ -320,7 +314,7 @@
 	}
 
 	function scan(items, comments, active) {
-		const onChannelPage = CHANNEL_PAGE.test(location.pathname);
+		const onChannelPage = YTaq.page() === 'channel';
 		if (active) {
 			watchedPass(items);
 			membersPass(items, onChannelPage);
@@ -489,9 +483,9 @@
 
 	function channelNotice() {
 		const old = document.querySelector('.' + NOTICE);
-		const m = CHANNEL_PAGE.exec(location.pathname);
-		const host = m && document.querySelector('yt-flexible-actions-view-model');
-		const c = m ? { handle: handleOf('/' + m[1]), id: idOf('/' + m[1]) } : null;
+		const path = YTaq.channelPath();
+		const host = path && document.querySelector('yt-flexible-actions-view-model');
+		const c = path ? { handle: handleOf(path), id: idOf(path) } : null;
 		if (!host || !isChannelMuted(c)) {
 			if (old) old.remove();
 			return;

@@ -8,6 +8,8 @@
 	const warn = DEBUG ? console.warn.bind(console, '[YTaq]') : noop;
 	const report = console.warn.bind(console, '[YTaq]');
 
+	const CHANNEL_PATH = /^\/(@[^/]+|channel\/UC[^/]+|c\/[^/]+|user\/[^/]+)(\/|$)/;
+
 	const VIDEO_ID_PATTERNS = [
 		/[?&]v=([\w-]{11})/,
 		/\/shorts\/([\w-]{11})/,
@@ -125,6 +127,22 @@
 			if (cls) e.className = cls;
 			if (text != null) e.textContent = text;
 			return e;
+		},
+
+		page() {
+			const path = location.pathname;
+			if (path === '/') return 'home';
+			if (path === '/results') return 'search';
+			if (path === '/watch') return 'watch';
+			if (path === '/feed/subscriptions') return 'subs';
+			if (CHANNEL_PATH.test(path)) return 'channel';
+			if (path.startsWith('/hashtag/') || path.startsWith('/feed/explore') || path.startsWith('/feed/trending') || path === '/gaming') return 'explore';
+			return null;
+		},
+
+		channelPath() {
+			const m = CHANNEL_PATH.exec(location.pathname);
+			return m ? '/' + m[1] : null;
 		},
 
 		videoId(url) {
