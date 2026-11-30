@@ -30,6 +30,7 @@
   "background": {
     "scripts": [
       "core/ytaq-settings.js",
+      "core/ytaq-youtube.js",
       "background/ytaq-main.js",
       "background/ytaq-embed-referer.js",
       "background/ytaq-thumbnail-replace.js",
@@ -44,6 +45,7 @@
       ],
       "js": [
         "core/ytaq-settings.js",
+        "core/ytaq-youtube.js",
         "perf/ytaq-codec.js",
         "core/ytaq-color.js",
         "theme/ytaq-theme.js",

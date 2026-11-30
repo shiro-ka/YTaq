@@ -1,8 +1,7 @@
 (function () {
 	'use strict';
 
-	const ORIGIN = 'https://www.youtube.com';
-	const CLIENT_KEY = 'ytaq_innertube';
+	const { ORIGIN, CLIENT_KEY } = YTaqYouTube;
 
 	let cached = null;
 
@@ -104,24 +103,18 @@
 		if (cfg.pageId) headers['X-Goog-PageId'] = cfg.pageId;
 		if (cfg.visitorData) headers['X-Goog-Visitor-Id'] = cfg.visitorData;
 
-		const url = ORIGIN + '/youtubei/v1/' + path + '?prettyPrint=false' +
-			(cfg.apiKey ? '&key=' + encodeURIComponent(cfg.apiKey) : '');
-		const res = await fetch(url, {
+		const res = await fetch(YTaqYouTube.apiUrl(path, cfg.apiKey), {
 			method: 'POST',
 			credentials: 'include',
 			cache: 'no-store',
 			headers,
 			body: JSON.stringify(Object.assign({
 				context: {
-					client: {
-						clientName: 'WEB',
-						clientVersion: cfg.clientVersion,
-						hl: cfg.hl,
-						gl: cfg.gl,
+					client: YTaqYouTube.client(cfg, {
 						timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 						utcOffsetMinutes: -new Date().getTimezoneOffset(),
 						visitorData: cfg.visitorData || undefined
-					}
+					})
 				}
 			}, body))
 		});

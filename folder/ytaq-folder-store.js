@@ -4,7 +4,7 @@
 	const KEY = 'ytaq_folders';
 	const HANDLES_KEY = 'ytaq_channel_handles';
 	const OLD_KEY = 'ytaq_channel_lists';
-	const ORIGIN = 'https://www.youtube.com';
+	const ORIGIN = YTaqYouTube.ORIGIN;
 
 	function read(keys) {
 		return new Promise(ok => chrome.storage.local.get(keys, ok));

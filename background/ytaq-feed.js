@@ -3,8 +3,7 @@
 
 	const FEED_KEY = 'ytaq_feed';
 	const FOLDERS_KEY = 'ytaq_folders';
-	const CLIENT_KEY = 'ytaq_innertube';
-	const ORIGIN = 'https://www.youtube.com';
+	const { ORIGIN, CLIENT_KEY } = YTaqYouTube;
 
 	const RSS_SIZE = 15;
 	const KEEP_PER_CHANNEL = 200;
@@ -59,12 +58,12 @@
 	async function innertube(path, body) {
 		const cfg = (await read([CLIENT_KEY]))[CLIENT_KEY];
 		if (!cfg || !cfg.clientVersion) throw new Error('no client version');
-		const res = await fetch(ORIGIN + '/youtubei/v1/' + path + '?prettyPrint=false', {
+		const res = await fetch(YTaqYouTube.apiUrl(path), {
 			method: 'POST',
 			credentials: 'omit',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(Object.assign({
-				context: { client: { clientName: 'WEB', clientVersion: cfg.clientVersion, hl: cfg.hl || 'ja', gl: cfg.gl || 'JP' } }
+				context: { client: YTaqYouTube.client(cfg, { hl: cfg.hl || 'ja', gl: cfg.gl || 'JP' }) }
 			}, body))
 		});
 		if (!res.ok) throw new Error(path + ' ' + res.status);
