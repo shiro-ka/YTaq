@@ -76,7 +76,7 @@
 			historyStop();
 			historyStop = null;
 		}
-		const popup = document.getElementById('ytaq-popup');
+		const popup = document.querySelector('.ytaq-popup');
 		if (popup) popup.remove();
 		if (escHandler) {
 			document.removeEventListener('keydown', escHandler, true);
@@ -93,7 +93,7 @@
 		hideVideoPopup();
 
 		const popup = document.createElement('div');
-		popup.id = 'ytaq-popup';
+		popup.className = 'ytaq-popup';
 
 		const content = document.createElement('div');
 		content.className = 'ytaq-popup-content';

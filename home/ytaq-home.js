@@ -66,7 +66,7 @@
 		const t = e.target;
 		if (!t || !t.closest) return;
 
-		if (t.closest('#ytaq-popup')) return;
+		if (t.closest('.ytaq-popup')) return;
 
 		const a = findAnchor(e, t);
 		if (!a || !a.closest(RENDERERS)) return;
