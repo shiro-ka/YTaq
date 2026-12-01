@@ -34,7 +34,13 @@
 
 	function pieces(json) {
 		const out = [];
-		for (let i = 0; i < json.length; i += PIECE) out.push(json.slice(i, i + PIECE));
+		for (let i = 0; i < json.length;) {
+			let end = Math.min(i + PIECE, json.length);
+			const last = json.charCodeAt(end - 1);
+			if (end < json.length && last >= 0xD800 && last <= 0xDBFF) end--;
+			out.push(json.slice(i, end));
+			i = end;
+		}
 		return out;
 	}
 
