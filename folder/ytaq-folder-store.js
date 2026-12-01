@@ -6,13 +6,9 @@
 	const OLD_KEY = 'ytaq_channel_lists';
 	const ORIGIN = YTaqYouTube.ORIGIN;
 
-	function read(keys) {
-		return new Promise(ok => chrome.storage.local.get(keys, ok));
-	}
-
-	function write(values) {
-		return new Promise(ok => chrome.storage.local.set(values, ok));
-	}
+	YTaqStore.prime([KEY, HANDLES_KEY, OLD_KEY]);
+	const read = YTaqStore.get;
+	const write = YTaqStore.set;
 
 	function empty() {
 		return { folders: [], channels: {} };
@@ -92,7 +88,7 @@
 			migrating = migrate(got[OLD_KEY]).then(async ({ data, lost }) => {
 				await write({ [KEY]: data });
 				if (lost) console.warn('[YTaq] folder migration: unresolved', lost, OLD_KEY);
-				else await new Promise(ok => chrome.storage.local.remove(OLD_KEY, ok));
+				else await YTaqStore.remove(OLD_KEY);
 				return data;
 			});
 		}
@@ -129,9 +125,7 @@
 
 	function watch(cb) {
 		get().then(cb);
-		chrome.storage.onChanged.addListener((changes, area) => {
-			if (area === 'local' && changes[KEY]) cb(changes[KEY].newValue || empty());
-		});
+		YTaqStore.on(KEY, v => cb(v[KEY] || empty()));
 	}
 
 	function renameFolder(folderId, name) {

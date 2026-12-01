@@ -191,17 +191,11 @@
 		},
 
 		getStorage(key, fallback) {
-			return new Promise(resolve => {
-				chrome.storage.local.get([key], result => {
-					resolve(result[key] === undefined ? fallback : result[key]);
-				});
-			});
+			return YTaqStore.one(key, fallback);
 		},
 
 		onStorageChange(key, cb) {
-			chrome.storage.onChanged.addListener((changes, area) => {
-				if (area === 'local' && changes[key]) safe(cb, changes[key].newValue);
-			});
+			YTaqStore.on(key, v => safe(cb, v[key]));
 		}
 	};
 

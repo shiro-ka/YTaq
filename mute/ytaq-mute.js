@@ -160,7 +160,7 @@
 		clearTimeout(saveTimer);
 		saveTimer = setTimeout(() => {
 			while (owners.size > OWNERS_MAX) owners.delete(owners.keys().next().value);
-			chrome.storage.local.set({ [OWNERS_KEY]: Object.fromEntries(owners) });
+			YTaqStore.set({ [OWNERS_KEY]: Object.fromEntries(owners) });
 		}, 2000);
 	}
 
@@ -212,6 +212,7 @@
 
 	const MEMBERS_ATTR = 'data-ytaq-members';
 	const MEMBERS_KEY = 'ytaq_memberships';
+	YTaqStore.prime([OWNERS_KEY, MEMBERS_KEY, 'ytaq_channel_handles']);
 	const MEMBERS_TTL = 6 * 60 * 60 * 1000;
 	const MEMBERS_STAR = 'path[d^="M6 .5a5.5 5.5 0 100 11"]';
 	let membersOpt = YTaqSettings.defaults('membersOnly');
@@ -279,7 +280,7 @@
 				for (const k in n) walk(n[k]);
 			})(json.contents);
 			joined = { ids: [...ids], handles: [...handles], at: Date.now() };
-			chrome.storage.local.set({ [MEMBERS_KEY]: joined });
+			YTaqStore.set({ [MEMBERS_KEY]: joined });
 			rebuildMembers();
 		} catch {
 		} finally {

@@ -313,8 +313,7 @@
 				$('homeHidePlaylists').checked = !!v.homeHide.playlists;
 				$('membersHide').checked = !!v.membersOnly.hide;
 				$('membersExtra').value = (v.membersOnly.extra || []).join('\n');
-				chrome.storage.local.get(['ytaq_memberships'], r => {
-					const m = r.ytaq_memberships;
+				YTaqStore.one('ytaq_memberships').then(m => {
 					const list = m ? [...(m.handles || []), ...(m.ids || [])] : [];
 					$('membersJoined').textContent = !m ? 'まだ読み取っていません。YouTube を開くと読み取ります。' : list.length ? '読み取ったチャンネル: ' + list.join('、') : '読み取ったチャンネルはありません。';
 				});
@@ -573,8 +572,7 @@
 			animate(watch, () => { watch.dataset.state = b.dataset.state; });
 		});
 
-		chrome.storage.onChanged.addListener(async (changes, area) => {
-			if (area !== 'local') return;
+		YTaqStore.on(Object.values(SECTIONS).flatMap(def => def.names.map(S.key)), async () => {
 			for (const def of Object.values(SECTIONS)) {
 				let outside = false;
 				for (const n of def.names) {
@@ -620,7 +618,7 @@
 	function initBackup() {
 		const file = document.querySelector('.ytaq-backup-file');
 		document.querySelector('.ytaq-backup-export').addEventListener('click', async () => {
-			const all = await new Promise(ok => chrome.storage.local.get(null, ok));
+			const all = await YTaqStore.all();
 			const data = Object.fromEntries(backupKeys(all).map(k => [k, all[k]]));
 			const body = JSON.stringify({ app: 'YTaq', version: chrome.runtime.getManifest().version, exportedAt: new Date().toISOString(), data }, null, 2);
 			const a = document.createElement('a');
@@ -646,9 +644,9 @@
 			}
 			const incoming = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => S.exported(k)));
 			if (!confirm('今の設定・フォルダ・ミュート・速度を、このファイルの中身に入れ替えます。')) return;
-			const all = await new Promise(ok => chrome.storage.local.get(null, ok));
-			await new Promise(ok => chrome.storage.local.remove(backupKeys(all), ok));
-			await new Promise(ok => chrome.storage.local.set(incoming, ok));
+			const all = await YTaqStore.all();
+			await YTaqStore.remove(backupKeys(all));
+			await YTaqStore.set(incoming);
 			location.reload();
 		});
 	}
@@ -665,13 +663,12 @@
 			else if (st && st.error) out.textContent = /quota/i.test(st.error) ? '同期できる量（約100KB）を超えたので、同期できませんでした。フォルダやチャンネルごとの速度を減らすと、また同期されます。' : '同期できませんでした: ' + st.error;
 			else out.textContent = st ? '最後に同期した時刻: ' + SYNC_TIME.format(new Date(st.at)) : '同期を始めています';
 		};
-		const read = () => chrome.storage.local.get(['ytaq_sync_on', 'ytaq_sync_status'], render);
+		const keys = ['ytaq_sync_on', 'ytaq_sync_status'];
+		const read = () => YTaqStore.get(keys).then(render);
 		read();
-		chrome.storage.onChanged.addListener((changes, area) => {
-			if (area === 'local' && ('ytaq_sync_on' in changes || 'ytaq_sync_status' in changes)) read();
-		});
+		YTaqStore.on(keys, read);
 		box.addEventListener('change', () => {
-			chrome.storage.local.set({ ytaq_sync_on: box.checked });
+			YTaqStore.set({ ytaq_sync_on: box.checked });
 			toast(box.checked ? '同期を始めます' : '同期を止めました', 'success');
 		});
 	}

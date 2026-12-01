@@ -17,35 +17,38 @@
 	const SHORTS_TAB = 'EgZzaG9ydHPyBgUKA5oBAA==';
 	const BASE_TABS = [VIDEOS_TAB, STREAMS_TAB];
 
-	let withShorts = YTaqSettings.defaults('feedShorts');
-	let backfillAll = false;
+	const FETCH_TIMEOUT_MS = 20 * 1000;
+	const ALARM = 'ytaq-feed';
+	const STATE_KEY = 'ytaq_feed_state';
+	const BEAT_KEY = 'ytaq_feed_beat';
+	const session = browser.storage.session;
+
+	async function state() {
+		return Object.assign({ lastFull: 0, rssDown: false, backfillAll: false }, (await session.get(STATE_KEY))[STATE_KEY]);
+	}
+
+	async function setState(patch) {
+		await session.set({ [STATE_KEY]: Object.assign(await state(), patch) });
+	}
+
+	async function net(url, opts) {
+		await session.set({ [BEAT_KEY]: Date.now() });
+		return fetch(url, Object.assign({ signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }, opts));
+	}
+
 	YTaqSettings.onChange('feedShorts', v => {
-		withShorts = !!v;
-		if (withShorts) {
-			backfillAll = true;
-			refresh();
-		}
+		if (v) setState({ backfillAll: Date.now() }).then(() => refresh());
 	});
-	YTaqSettings.get('feedShorts').then(v => { withShorts = !!v; });
 
-	function tabs() {
-		return withShorts ? BASE_TABS.concat(SHORTS_TAB) : BASE_TABS;
-	}
-
-	function read(keys) {
-		return new Promise(ok => chrome.storage.local.get(keys, ok));
-	}
-
-	function write(values) {
-		return new Promise(ok => chrome.storage.local.set(values, ok));
-	}
+	const read = YTaqStore.get;
+	const write = YTaqStore.set;
 
 	function emptyFeed() {
 		return { channels: {}, videos: {} };
 	}
 
 	async function fetchRss(channelId) {
-		const res = await fetch(ORIGIN + '/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId), { credentials: 'omit' });
+		const res = await net(ORIGIN + '/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId), { credentials: 'omit' });
 		if (!res.ok) throw new Error('rss ' + res.status);
 		const doc = new DOMParser().parseFromString(await res.text(), 'text/xml');
 		return [...doc.getElementsByTagName('entry')].map(e => ({
@@ -58,7 +61,7 @@
 	async function innertube(path, body) {
 		const cfg = (await read([CLIENT_KEY]))[CLIENT_KEY];
 		if (!cfg || !cfg.clientVersion) throw new Error('no client version');
-		const res = await fetch(YTaqYouTube.apiUrl(path), {
+		const res = await net(YTaqYouTube.apiUrl(path), {
 			method: 'POST',
 			credentials: 'omit',
 			headers: { 'Content-Type': 'application/json' },
@@ -105,7 +108,7 @@
 	}
 
 	async function isShort(id) {
-		const res = await fetch(ORIGIN + '/shorts/' + id, { method: 'HEAD', redirect: 'manual', credentials: 'omit' });
+		const res = await net(ORIGIN + '/shorts/' + id, { method: 'HEAD', redirect: 'manual', credentials: 'omit' });
 		return res.status === 200;
 	}
 
@@ -144,20 +147,20 @@
 		}
 	}
 
-	async function refreshChannel(feed, channelId) {
+	async function refreshChannel(feed, channelId, ctx) {
 		const prev = feed.channels[channelId];
 		let entries;
 		try {
 			entries = await fetchRss(channelId);
 		} catch (e) {
 			console.warn('[YTaq feed] rss', channelId, e.message);
-			rssFailed = true;
-			addUndated(feed, channelId, await readTabs(channelId, tabs()));
+			ctx.rssFailed = true;
+			addUndated(feed, channelId, await readTabs(channelId, ctx.tabs));
 			feed.channels[channelId] = { fetchedAt: Date.now(), newest: prev && prev.newest || 0 };
 			return;
 		}
 		const oldest = entries.length ? Math.min(...entries.map(e => e.published)) : 0;
-		const gap = backfillAll || !prev || (prev.newest && entries.length >= RSS_SIZE && oldest > prev.newest);
+		const gap = ctx.backfillAll || !prev || (prev.newest && entries.length >= RSS_SIZE && oldest > prev.newest);
 
 		for (const e of entries) {
 			const v = feed.videos[e.id];
@@ -168,7 +171,7 @@
 			}
 		}
 
-		if (gap) addUndated(feed, channelId, await readTabs(channelId, tabs()));
+		if (gap) addUndated(feed, channelId, await readTabs(channelId, ctx.tabs));
 
 		const newest = Math.max(prev && prev.newest || 0, ...entries.map(e => e.published));
 		feed.channels[channelId] = { fetchedAt: Date.now(), newest };
@@ -192,16 +195,15 @@
 
 	let running = null;
 	let again = false;
-	let lastFull = 0;
-	let rssFailed = false;
-	let rssDown = false;
 
-	function minGap() {
-		return rssDown ? RSS_DOWN_GAP_MS : MIN_GAP_MS;
+	function minGap(st) {
+		return st.rssDown ? RSS_DOWN_GAP_MS : MIN_GAP_MS;
 	}
 
 	async function run(only) {
-		rssFailed = false;
+		if (!only) await setState({ lastFull: Date.now() });
+		const st = await state();
+		const ctx = { tabs: (await YTaqSettings.get('feedShorts')) ? BASE_TABS.concat(SHORTS_TAB) : BASE_TABS, backfillAll: st.backfillAll, rssFailed: false };
 		const got = await read([FEED_KEY, FOLDERS_KEY]);
 		const feed = got[FEED_KEY] || emptyFeed();
 		const folders = (got[FOLDERS_KEY] && got[FOLDERS_KEY].folders) || [];
@@ -217,14 +219,16 @@
 		const targets = only ? wanted.filter(id => only.includes(id)) : wanted;
 		for (const id of targets) {
 			try {
-				await refreshChannel(feed, id);
+				await refreshChannel(feed, id, ctx);
 				prune(feed, id);
 			} catch (e) {
 				console.warn('[YTaq feed] channel', id, e.message);
 			}
 		}
-		if (targets.length) rssDown = rssFailed;
-		if (!only) backfillAll = false;
+		const patch = {};
+		if (targets.length) patch.rssDown = ctx.rssFailed;
+		if (!only && (await state()).backfillAll === st.backfillAll) patch.backfillAll = false;
+		await setState(patch);
 
 		await write({ [FEED_KEY]: feed });
 
@@ -240,7 +244,6 @@
 			again = true;
 			return running;
 		}
-		if (!only) lastFull = Date.now();
 		running = run(only).finally(() => {
 			running = null;
 			if (again) {
@@ -266,19 +269,17 @@
 
 	chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 		if (!msg || msg.type !== 'ytaq-feed-refresh') return;
-		if (Date.now() - lastFull < minGap()) return reply(true);
-		refresh().then(() => reply(true), () => reply(false));
+		state().then(st => Date.now() - st.lastFull < minGap(st) || refresh().then(() => true, () => false)).then(reply);
 		return true;
 	});
 
-	chrome.storage.onChanged.addListener((changes, area) => {
-		if (area === 'local' && changes[CLIENT_KEY] && !changes[CLIENT_KEY].oldValue) refresh();
+	YTaqStore.on(CLIENT_KEY, (v, old) => {
+		if (!old[CLIENT_KEY]) refresh();
 	});
 
-	chrome.storage.onChanged.addListener((changes, area) => {
-		if (area !== 'local' || !changes[FOLDERS_KEY]) return;
-		const before = new Set(((changes[FOLDERS_KEY].oldValue || {}).folders || []).flatMap(f => f.channels));
-		const added = ((changes[FOLDERS_KEY].newValue || {}).folders || []).flatMap(f => f.channels).filter(id => !before.has(id));
+	YTaqStore.on(FOLDERS_KEY, (v, old) => {
+		const before = new Set(((old[FOLDERS_KEY] || {}).folders || []).flatMap(f => f.channels));
+		const added = ((v[FOLDERS_KEY] || {}).folders || []).flatMap(f => f.channels).filter(id => !before.has(id));
 		if (added.length) refresh(added);
 	});
 
@@ -288,13 +289,20 @@
 	}
 
 	async function tick() {
-		if (Date.now() - lastFull >= minGap() && await youtubeOpen()) refresh();
+		const st = await state();
+		if (Date.now() - st.lastFull >= minGap(st) && await youtubeOpen()) refresh();
 	}
 
-	setInterval(tick, INTERVAL_MS);
-	tick();
+	browser.alarms.onAlarm.addListener(alarm => {
+		if (alarm.name === ALARM) tick();
+	});
+	browser.alarms.get(ALARM).then(a => a || browser.alarms.create(ALARM, { periodInMinutes: INTERVAL_MS / 60000 }));
+	browser.runtime.onStartup.addListener(tick);
+	browser.runtime.onInstalled.addListener(tick);
 
-	browser.tabs.onUpdated.addListener((tabId, change) => {
-		if (change.status === 'complete' && Date.now() - lastFull >= Math.max(INTERVAL_MS, minGap())) refresh();
+	browser.tabs.onUpdated.addListener(async (tabId, change) => {
+		if (change.status !== 'complete') return;
+		const st = await state();
+		if (Date.now() - st.lastFull >= Math.max(INTERVAL_MS, minGap(st))) refresh();
 	}, { urls: [ORIGIN + '/*'], properties: ['status'] });
 })();

@@ -123,7 +123,7 @@
 	}
 
 	waitConfig().then(cfg => {
-		if (cfg) chrome.storage.local.set({ [CLIENT_KEY]: { clientVersion: cfg.clientVersion, hl: cfg.hl, gl: cfg.gl } });
+		if (cfg) YTaqStore.set({ [CLIENT_KEY]: { clientVersion: cfg.clientVersion, hl: cfg.hl, gl: cfg.gl } });
 	});
 
 	const SHARED_MS = 5000;

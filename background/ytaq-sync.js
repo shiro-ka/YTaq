@@ -13,7 +13,11 @@
 	const dirty = new Set();
 	let timer = 0;
 	let metaTimer = 0;
-	let chain = Promise.resolve();
+	const ready = browser.storage.local.get([ON, META]).then(r => {
+		meta = r[META] || {};
+		on = !!r[ON];
+	});
+	let chain = ready;
 
 	function syncable(key) {
 		return YTaqSettings.synced(key) && !key.includes('#');
@@ -129,6 +133,10 @@
 	}
 
 	browser.storage.onChanged.addListener((changes, area) => {
+		ready.then(() => changed(changes, area));
+	});
+
+	function changed(changes, area) {
 		if (area === 'local' && ON in changes) {
 			on = !!changes[ON].newValue;
 			if (on) queue(merge);
@@ -156,11 +164,9 @@
 			const keys = [...new Set(Object.keys(changes).map(k => k.split('#')[0]))].filter(syncable);
 			if (keys.length) queue(() => pull(keys));
 		}
-	});
+	}
 
-	browser.storage.local.get([ON, META]).then(r => {
-		meta = r[META] || {};
-		on = !!r[ON];
-		if (on) queue(merge);
-	});
+	const start = () => ready.then(() => { if (on) queue(merge); });
+	browser.runtime.onStartup.addListener(start);
+	browser.runtime.onInstalled.addListener(start);
 })();

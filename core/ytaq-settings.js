@@ -84,14 +84,15 @@
 		return plain(d) && plain(stored) ? merge(d, stored) : stored;
 	}
 
-	function get(name) {
+	YTaqStore.prime(Object.values(TABLE).map(e => e.key));
+
+	async function get(name) {
 		const key = entry(name).key;
-		return new Promise(ok => chrome.storage.local.get([key], r => ok(resolve(name, r[key]))));
+		return resolve(name, await YTaqStore.one(key));
 	}
 
 	function set(name, value) {
-		const key = entry(name).key;
-		return new Promise(ok => chrome.storage.local.set({ [key]: value }, ok));
+		return YTaqStore.set({ [entry(name).key]: value });
 	}
 
 	async function reset(paths) {
@@ -109,9 +110,7 @@
 
 	function onChange(name, cb) {
 		const key = entry(name).key;
-		chrome.storage.onChanged.addListener((changes, area) => {
-			if (area === 'local' && changes[key]) cb(resolve(name, changes[key].newValue));
-		});
+		YTaqStore.on(key, v => cb(resolve(name, v[key])));
 	}
 
 	function watch(name, cb) {
@@ -140,5 +139,9 @@
 		return exported(key) && !NOT_SYNCED.has(key);
 	}
 
-	globalThis.YTaqSettings = Object.freeze({ defaults, resolve, get, set, reset, onChange, watch, rootClass, exported, synced });
+	function key(name) {
+		return entry(name).key;
+	}
+
+	globalThis.YTaqSettings = Object.freeze({ key, defaults, resolve, get, set, reset, onChange, watch, rootClass, exported, synced });
 })();

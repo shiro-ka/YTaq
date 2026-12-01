@@ -9,13 +9,9 @@
 	const HANDLES_KEY = 'ytaq_channel_handles';
 	const OLD_RATES_KEY = 'ytaq_playbackrate';
 
-	function read(keys) {
-		return new Promise(ok => chrome.storage.local.get(keys, ok));
-	}
-
-	function write(values) {
-		return new Promise(ok => chrome.storage.local.set(values, ok));
-	}
+	YTaqStore.prime([RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY, OLD_RATES_KEY]);
+	const read = YTaqStore.get;
+	const write = YTaqStore.set;
 
 	function referenced(got) {
 		const ids = new Set(Object.keys(got[RATES_KEY] || {}));
@@ -151,17 +147,12 @@
 			const got = await read([RATES_KEY, SUBS_KEY, NAMES_KEY]);
 			cb({ rates: got[RATES_KEY] || {}, subs: got[SUBS_KEY] || { fetchedAt: 0, channels: [] }, names: got[NAMES_KEY] || {} });
 		};
-		chrome.storage.onChanged.addListener((changes, area) => {
-			if (area === 'local' && (changes[RATES_KEY] || changes[SUBS_KEY] || changes[NAMES_KEY])) send();
-		});
+		YTaqStore.on([RATES_KEY, SUBS_KEY, NAMES_KEY], send);
 		await send();
 	}
 
 	async function watchNames(cb) {
-		chrome.storage.onChanged.addListener((changes, area) => {
-			if (area === 'local' && changes[NAMES_KEY]) cb(changes[NAMES_KEY].newValue || {});
-		});
-		cb((await read([NAMES_KEY]))[NAMES_KEY] || {});
+		YTaqStore.watch(NAMES_KEY, cb, {});
 	}
 
 	const TIDY_KEYS = [RATES_KEY, FOLDERS_KEY, MUTE_KEY, NAMES_KEY];
