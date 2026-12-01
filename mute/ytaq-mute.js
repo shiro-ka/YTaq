@@ -382,8 +382,12 @@
 		if (!entry.id && !entry.handle) return;
 		const v = await YTaqSettings.get('mute');
 		if (v.channels.some(x => sameChannel(x, entry))) return;
-		v.channels.push(entry);
+		const stored = {};
+		if (entry.id) stored.id = entry.id;
+		if (entry.handle) stored.handle = entry.handle;
+		v.channels.push(stored);
 		await YTaqSettings.set('mute', v);
+		await YTaqChannels.remember([entry]);
 	}
 
 	async function removeChannel(c) {

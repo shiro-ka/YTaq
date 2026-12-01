@@ -37,11 +37,11 @@
 	}
 
 	YTaq.ready(async () => {
-		const subs = await window.YTaqChannels.getSubs();
+		const subs = await YTaqChannels.getSubs();
 		if (Date.now() - subs.fetchedAt < INTERVAL_MS) return;
 		try {
 			const channels = await fetchSubs();
-			if (channels.length) await window.YTaqChannels.setSubs(channels);
+			if (channels.length) await YTaqChannels.setSubs(channels);
 		} catch (e) {
 			YTaq.warn('subs: fetch', e.message);
 		}

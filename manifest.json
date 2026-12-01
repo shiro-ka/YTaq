@@ -31,6 +31,7 @@
     "scripts": [
       "core/ytaq-settings.js",
       "core/ytaq-youtube.js",
+      "core/ytaq-channels.js",
       "background/ytaq-main.js",
       "background/ytaq-embed-referer.js",
       "background/ytaq-thumbnail-replace.js",

@@ -8,6 +8,7 @@
 
 	let native = false;
 	let folders = { folders: [], channels: {} };
+	let names = {};
 	let feed = null;
 	let resume = {};
 	let resumeOn = YTaqSettings.defaults('popupResume');
@@ -139,7 +140,7 @@
 
 		const body = el('div', 'ytaq-feed-body');
 		body.append(el('span', 'ytaq-feed-title', v.title));
-		const name = v.channelName || (folders.channels[v.channel] || {}).name;
+		const name = v.channelName || (names[v.channel] || {}).name;
 		if (name) body.append(el('span', 'ytaq-feed-channel', name));
 
 		const meta = el('span', 'ytaq-feed-meta');
@@ -531,6 +532,11 @@
 
 	Folders.watch(next => {
 		folders = next;
+		render();
+	});
+
+	YTaqChannels.watchNames(next => {
+		names = next;
 		render();
 	});
 

@@ -292,7 +292,7 @@
 					const tag = document.createElement('span');
 					tag.classList.add('tag');
 					tag.title = c.handle || c.id || '';
-					tag.append(c.name || c.handle || c.id, button('×', 'ytaq-tag-x', () => {
+					tag.append(YTaqChannels.label(channelNames, c.id, c.handle), button('×', 'ytaq-tag-x', () => {
 						this.channels.splice(i, 1);
 						this.renderChannels();
 						saveSoon();
@@ -592,7 +592,15 @@
 			}
 		});
 
-		YTaqFolders.watch(renderFolders);
+		YTaqFolders.watch(data => {
+			lastFolders = data;
+			renderFolders(data);
+		});
+		YTaqChannels.watchNames(names => {
+			channelNames = names;
+			if (lastFolders) renderFolders(lastFolders);
+			SECTIONS.mute.renderChannels();
+		});
 		initChannels();
 		initBackup();
 		initSync();
@@ -720,12 +728,15 @@
 			label.href = 'https://www.youtube.com/channel/' + id;
 			label.target = '_blank';
 			label.rel = 'noopener';
-			label.textContent = (data.channels[id] || {}).name || id;
+			label.textContent = YTaqChannels.label(channelNames, id);
 			line.append(label, button('外す', 'button', () => YTaqFolders.removeChannel(folder.id, id)));
 			card.append(line);
 		}
 		return card;
 	}
+
+	let channelNames = {};
+	let lastFolders = null;
 
 	let channelState = { rates: {}, subs: { fetchedAt: 0, channels: [] }, folders: { folders: [], channels: {} } };
 
@@ -739,10 +750,11 @@
 
 	function allChannels() {
 		const { rates, subs, folders } = channelState;
-		for (const c of subs.channels) seen.set(c.id, c);
-		for (const id of Object.keys(rates)) if (!seen.has(id)) seen.set(id, { id, name: rates[id].name });
+		const subIds = new Set(subs.channels.map(c => c.id));
+		for (const c of subs.channels) seen.set(c.id, { ...c, name: (channelNames[c.id] || {}).name || c.name });
+		for (const id of Object.keys(rates)) if (!subIds.has(id)) seen.set(id, { id, name: YTaqChannels.label(channelNames, id) });
 		for (const f of folders.folders) {
-			for (const id of f.channels) if (!seen.has(id)) seen.set(id, { id, name: (folders.channels[id] || {}).name || id });
+			for (const id of f.channels) if (!subIds.has(id)) seen.set(id, { id, name: YTaqChannels.label(channelNames, id) });
 		}
 		const list = [...seen.values()].sort((a, b) => a.name.trim().localeCompare(b.name.trim(), 'ja'));
 		for (const c of list) if (!hasSettings.has(c.id)) hasSettings.set(c.id, configured(c.id));
@@ -869,6 +881,7 @@
 		YTaqChannels.watch(v => {
 			channelState.rates = v.rates;
 			channelState.subs = v.subs;
+			channelNames = v.names;
 			gotChannels = true;
 			if (gotFolders) renderChannels();
 		});

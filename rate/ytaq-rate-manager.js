@@ -16,7 +16,7 @@
 		watched.add(video);
 		video.addEventListener('ratechange', () => {
 			if (!current || current.music || current.videoId !== videoIdOfPage()) return;
-			window.YTaqChannels.setRate(current.id, current.name, video.playbackRate);
+			YTaqChannels.setRate(current.id, current.name, video.playbackRate);
 			YTaq.log('rate saved:', current.name, video.playbackRate);
 		});
 	}
@@ -55,7 +55,7 @@
 
 		const category = json.microformat && json.microformat.playerMicroformatRenderer && json.microformat.playerMicroformatRenderer.category;
 		const music = !!window.YTaqMusic && window.YTaqMusic.isMusic(videoId, category);
-		const rate = music ? 1 : await window.YTaqChannels.getRate(details.channelId, details.author);
+		const rate = music ? 1 : await YTaqChannels.getRate(details.channelId, details.author);
 		if (token !== seq) return;
 		YTaq.waitFor('video', () => {
 			if (token !== seq) return;

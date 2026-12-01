@@ -111,15 +111,16 @@
 		return update(d => { d.folders.push({ id, name, channels: [] }); }).then(() => id);
 	}
 
-	function toggle(folderId, channel) {
-		return update(d => {
+	async function toggle(folderId, channel) {
+		const data = await update(d => {
 			const folder = d.folders.find(f => f.id === folderId);
 			if (!folder) return;
 			const i = folder.channels.indexOf(channel.id);
 			if (i >= 0) folder.channels.splice(i, 1);
 			else folder.channels.push(channel.id);
-			if (channel.name) d.channels[channel.id] = { name: channel.name };
 		});
+		await YTaqChannels.remember([channel]);
+		return data;
 	}
 
 	function foldersOf(data, channelId) {
@@ -143,10 +144,6 @@
 	function deleteFolder(folderId) {
 		return update(d => {
 			d.folders = d.folders.filter(f => f.id !== folderId);
-			const used = new Set(d.folders.flatMap(f => f.channels));
-			for (const id of Object.keys(d.channels)) {
-				if (!used.has(id)) delete d.channels[id];
-			}
 		});
 	}
 

@@ -9,3 +9,12 @@ chrome.storage.local.get(['ytaq_shorts_hide', 'ytaq_perf'], r => {
 	places.home = all || perf.hideHomeShorts !== false;
 	chrome.storage.local.set({ ytaq_shorts_hide: places });
 });
+
+let tidying = Promise.resolve();
+function tidyChannels() {
+	tidying = tidying.then(() => YTaqChannels.tidy()).catch(e => console.warn('[YTaq] channels: tidy', e));
+}
+tidyChannels();
+chrome.storage.onChanged.addListener((changes, area) => {
+	if (area === 'local' && YTaqChannels.TIDY_KEYS.some(k => k in changes)) tidyChannels();
+});

@@ -295,7 +295,7 @@
 
 		function YTaqRateSave(ch, rate) {
 			if (musicVideo) return;
-			window.YTaqChannels.setRate(ch.id, ch.name, rate);
+			YTaqChannels.setRate(ch.id, ch.name, rate);
 		}
 
 		rateMinus.addEventListener('click', () => changeRate(currentRate - rateSettings.speedStep));
@@ -316,7 +316,7 @@
 			if (appliedStoredRate || !channel) return;
 			appliedStoredRate = true;
 			musicVideo = !!window.YTaqMusic && window.YTaqMusic.isMusic(videoId, channel.category);
-			const stored = musicVideo ? 1 : await window.YTaqChannels.getRate(channel.id, channel.name);
+			const stored = musicVideo ? 1 : await YTaqChannels.getRate(channel.id, channel.name);
 			if (!stored || Math.abs(stored - currentRate) < 0.01) return;
 			suppressSaveUntil = performance.now() + 1500;
 			applyRate(iframe, stored);
