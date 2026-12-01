@@ -282,8 +282,19 @@
 		if (added.length) refresh(added);
 	});
 
-	setInterval(() => {
-		if (Date.now() - lastFull >= minGap()) refresh();
-	}, INTERVAL_MS);
-	refresh();
+	async function youtubeOpen() {
+		const list = await browser.tabs.query({ url: ORIGIN + '/*' });
+		return list.length > 0;
+	}
+
+	async function tick() {
+		if (Date.now() - lastFull >= minGap() && await youtubeOpen()) refresh();
+	}
+
+	setInterval(tick, INTERVAL_MS);
+	tick();
+
+	browser.tabs.onUpdated.addListener((tabId, change) => {
+		if (change.status === 'complete' && Date.now() - lastFull >= Math.max(INTERVAL_MS, minGap())) refresh();
+	}, { urls: [ORIGIN + '/*'], properties: ['status'] });
 })();
