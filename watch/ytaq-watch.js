@@ -108,7 +108,6 @@
 	const PIP_VISIBLE_RATIO = 0.5;
 	const HOLD_CLASS = 'ytaq-watch-hold';
 	const HOLD_MS = 15000;
-	const HOLD_SETTLE_MS = 1000;
 	let hold = null;
 	const pipObserver = new IntersectionObserver(entries => {
 		if (hold) return;
@@ -465,10 +464,16 @@
 		}
 	}
 
+	function contentHeight() {
+		const app = document.querySelector('ytd-app');
+		return app ? app.getBoundingClientRect().height : Infinity;
+	}
+
 	function keepPosition(current) {
 		if (hold !== current) return;
 		if (performance.now() > current.until) return endHold();
 		window.scrollTo({ top: current.top, behavior: 'instant' });
+		if (current.settled && contentHeight() >= current.top + window.innerHeight) return endHold();
 		requestAnimationFrame(() => keepPosition(current));
 	}
 
@@ -485,7 +490,7 @@
 	function settleHold() {
 		if (!hold) return;
 		if (YTaq.page() === 'watch' && playlistId() === hold.list) {
-			hold.until = performance.now() + HOLD_SETTLE_MS;
+			hold.settled = true;
 			return;
 		}
 		endHold();
