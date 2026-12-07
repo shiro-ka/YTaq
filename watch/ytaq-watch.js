@@ -56,7 +56,7 @@
 	}
 
 	function bootStart() {
-		if (booted || !wide || !YTaq.page() === 'watch') return;
+		if (booted || !wide || YTaq.page() !== 'watch') return;
 		document.documentElement.classList.add(BOOT_CLASS);
 		bootStop();
 		bootOff = onPageChange(bootCheck);
@@ -293,7 +293,7 @@
 		let clicks = 0;
 		let polls = 0;
 		const step = () => {
-			if (current !== run || !wide || !YTaq.page() === 'watch') return;
+			if (current !== run || !wide || YTaq.page() !== 'watch') return;
 			const page = flexy();
 			if (page && page.hasAttribute('theater')) {
 				refit();
@@ -428,7 +428,7 @@
 		replayStop = finish;
 		const step = () => {
 			if (current !== replayRun) return finish(false);
-			if (!closeReplay || !YTaq.page() === 'watch') return finish(true);
+			if (!closeReplay || YTaq.page() !== 'watch') return finish(true);
 			if (replay === null) replay = replayFromPlayer();
 			if (replay === false) return finish(true);
 			if (replay) document.documentElement.classList.add(REPLAY_HIDE_CLASS);
