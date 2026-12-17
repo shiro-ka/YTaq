@@ -24,7 +24,7 @@
     grid-auto-flow: row dense;
   }
 
-  #contents.ytd-rich-grid-renderer > ytd-rich-item-renderer[rendered-from-rich-grid] {
+  #contents.ytd-rich-grid-renderer > ytd-rich-item-renderer {
     width: auto !important;
   }
 
@@ -32,12 +32,12 @@
     grid-column: 1 / -1;
   }
 
-  ytd-rich-item-renderer[rendered-from-rich-grid] :is(.ytLockupMetadataViewModelTitle, .ytLockupMetadataViewModelTitle *) {
+  ytd-rich-grid-renderer ytd-rich-item-renderer :is(.ytLockupMetadataViewModelTitle, .ytLockupMetadataViewModelTitle *) {
     font-size: var(--ytaq-fs-14) !important;
     line-height: var(--ytaq-lh-14) !important;
   }
 
-  ytd-rich-item-renderer[rendered-from-rich-grid] :is(yt-content-metadata-view-model, yt-content-metadata-view-model *) {
+  ytd-rich-grid-renderer ytd-rich-item-renderer :is(yt-content-metadata-view-model, yt-content-metadata-view-model *) {
     font-size: var(--ytaq-fs-12) !important;
     line-height: var(--ytaq-lh-12) !important;
   }

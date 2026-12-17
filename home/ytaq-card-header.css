@@ -1,26 +1,26 @@
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) {
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) {
   position: relative !important;
   padding-top: calc(var(--ytaq-size-circle) + var(--ytaq-space-2) * 2) !important;
 }
 
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) :is(.ytLockupMetadataViewModelTextContainer, .ytLockupMetadataViewModelMetadata, yt-content-metadata-view-model, .ytContentMetadataViewModelMetadataRow) {
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) :is(.ytLockupMetadataViewModelTextContainer, .ytLockupMetadataViewModelMetadata, yt-content-metadata-view-model, .ytContentMetadataViewModelMetadataRow) {
   position: static !important;
 }
 
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) .ytLockupMetadataViewModelAvatar {
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) .ytLockupMetadataViewModelAvatar {
   position: absolute;
   top: var(--ytaq-space-2);
   left: var(--ytaq-space-2);
   margin: 0 !important;
 }
 
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytLockupMetadataViewModelAvatar :is(yt-decorated-avatar-view-model, yt-avatar-shape, .ytSpecAvatarShapeHost, img) {
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytLockupMetadataViewModelAvatar :is(yt-decorated-avatar-view-model, yt-avatar-shape, .ytSpecAvatarShapeHost, img) {
   width: var(--ytaq-size-circle) !important;
   height: var(--ytaq-size-circle) !important;
 }
 
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child,
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model[data-ytaq-collab] > .ytaq-collab-names {
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child,
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model[data-ytaq-collab] > .ytaq-collab-names {
   position: absolute;
   top: var(--ytaq-space-2);
   left: calc(var(--ytaq-size-circle) + var(--ytaq-space-2) * 2);
@@ -33,13 +33,13 @@ html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-
   line-height: var(--ytaq-size-circle);
 }
 
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child + .ytContentMetadataViewModelDelimiter,
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child + .ytContentMetadataViewModelIcon,
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child + .ytContentMetadataViewModelIcon + .ytContentMetadataViewModelDelimiter {
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child + .ytContentMetadataViewModelDelimiter,
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child + .ytContentMetadataViewModelIcon,
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])) .ytContentMetadataViewModelMetadataRow:first-child > span:first-child + .ytContentMetadataViewModelIcon + .ytContentMetadataViewModelDelimiter {
   display: none;
 }
 
-html.ytaq-card-header ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) .ytLockupMetadataViewModelMenuButton {
+html.ytaq-card-header ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model:is(:has(.ytLockupMetadataViewModelAvatar):has(.ytContentMetadataViewModelMetadataRow:first-child > span:first-child a:is([href^="/@"], [href^="/channel/"])), [data-ytaq-collab]) .ytLockupMetadataViewModelMenuButton {
   position: absolute !important;
   top: var(--ytaq-space-2) !important;
   right: var(--ytaq-space-1) !important;

@@ -2,7 +2,7 @@
 	'use strict';
 
 	const YTaq = window.YTaq;
-	const META = 'ytd-rich-item-renderer[rendered-from-rich-grid] yt-lockup-metadata-view-model';
+	const META = 'ytd-rich-grid-renderer ytd-rich-item-renderer yt-lockup-metadata-view-model';
 	const HIDE = 'data-ytaq-collab-hide';
 
 	function enabled() {
