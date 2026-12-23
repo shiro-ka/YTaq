@@ -162,6 +162,7 @@
 		const commit = save => {
 			if (done) return;
 			done = true;
+			input.blur();
 			const name = input.value.trim();
 			if (save && name && name !== folder.name) Folders.renameFolder(folder.id, name);
 			else render();

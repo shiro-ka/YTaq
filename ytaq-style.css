@@ -56,6 +56,11 @@ html[data-ytaq-theme] .ytSearchboxComponentHost:has(.ytSearchboxComponentInputBo
   margin-left: 32px !important;
 }
 
+html[data-ytaq-theme] .ytSearchboxComponentSuggestionsContainer {
+  background: var(--ytaq-color-panel) !important;
+  border: 1px solid var(--ytaq-color-line-strong) !important;
+}
+
 html[data-ytaq-theme] tp-yt-app-drawer[persistent] {
   background: var(--ytaq-color-bg) !important;
 }
