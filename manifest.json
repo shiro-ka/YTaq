@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "YTaq",
+  "name": "YT Aq",
   "version": "2.0",
   "description": "YTを水溶 .oO°",
   "icons": {
@@ -128,7 +128,7 @@
     "default_icon": {
       "48": "icons/icon48.png"
     },
-    "default_title": "YTaq"
+    "default_title": "YT Aq"
   },
   "web_accessible_resources": [
     {

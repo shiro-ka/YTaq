@@ -615,7 +615,7 @@
 				return toast('ファイルを読めませんでした', 'error');
 			}
 			if (!parsed || parsed.app !== 'YTaq' || !parsed.data || typeof parsed.data !== 'object') {
-				return toast('YTaq の書き出したファイルではありません', 'error');
+				return toast('YT Aq の書き出したファイルではありません', 'error');
 			}
 			const incoming = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => S.exported(k)));
 			if (!confirm('今の設定・フォルダ・ミュート・速度を、このファイルの中身に入れ替えます。')) return;
