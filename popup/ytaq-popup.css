@@ -1,3 +1,7 @@
+.ytaq-popup:focus {
+	outline: none;
+}
+
 .ytaq-popup {
 	position: fixed;
 	top: 0;

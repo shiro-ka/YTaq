@@ -386,7 +386,7 @@
 
 		function tickHistory() {
 			if (historySession) return reportHistory(false);
-			if (failed || !window.YTaqHistory || playedSeconds() < window.YTaqHistory.MIN_SECONDS) return;
+			if (failed || !window.YTaqHistory || playedSeconds() - start < window.YTaqHistory.MIN_SECONDS) return;
 			if (!window.YTaqHistory || !window.YTaqHistory.enabled) return;
 
 			historySession = window.YTaqHistory.begin(videoId);
@@ -463,6 +463,7 @@
 
 		const KEYS = {
 			k: togglePlay,
+			' ': togglePlay,
 			ArrowLeft: () => seekBy(-SEEK_SECONDS),
 			ArrowRight: () => seekBy(SEEK_SECONDS),
 			'>': () => changeRate(currentRate + rateSettings.speedStep),
@@ -490,6 +491,13 @@
 			fn();
 		};
 		document.addEventListener('keydown', escHandler, true);
+
+		popup.tabIndex = -1;
+		const takeKeys = () => setTimeout(() => {
+			if (document.activeElement === iframe) popup.focus({ preventScroll: true });
+		}, 0);
+		window.addEventListener('blur', takeKeys);
+		closers.push(() => window.removeEventListener('blur', takeKeys));
 
 		document.body.appendChild(popup);
 	}
