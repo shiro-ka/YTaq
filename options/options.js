@@ -2,7 +2,6 @@
 	'use strict';
 
 	const S = YTaqSettings;
-	const PERF_KEYS = Object.keys(S.defaults('perf'));
 	const THEME_BLOCK = /^\[data-ytaq-theme~="([a-z]+)"\] \{/gm;
 	const ACCENT_BLOCK = /^\[data-ytaq-theme~="([a-z]+)"\]\[data-ytaq-theme~="([a-z]+)"\] \{/gm;
 
@@ -83,12 +82,54 @@
 		}));
 	}
 
-	function pressed(box) {
-		return Object.fromEntries([...document.querySelectorAll(box + ' button')].map(b => [b.value, b.getAttribute('aria-pressed') === 'true']));
+	const FIELD = 'input, select, textarea, button';
+
+	function fields() {
+		const out = [];
+		for (const e of document.querySelectorAll('[data-set]')) {
+			const path = e.dataset.set.split('.');
+			if (e.matches(FIELD)) out.push([path, e]);
+			else for (const c of e.querySelectorAll('input[value], button[value]')) out.push([[...path, c.value], c]);
+		}
+		return out;
 	}
 
-	function press(box, values) {
-		for (const b of document.querySelectorAll(box + ' button')) b.setAttribute('aria-pressed', String(!!values[b.value]));
+	function field(path) {
+		return document.querySelector(`[data-set="${path}"]`);
+	}
+
+	function read(e) {
+		if (e.matches('button')) return e.getAttribute('aria-pressed') === 'true';
+		if (e.type === 'checkbox') return e.checked;
+		return e.value;
+	}
+
+	function write(e, v) {
+		if (e.matches('button')) e.setAttribute('aria-pressed', String(!!v));
+		else if (e.type === 'checkbox') e.checked = !!v;
+		else e.value = v == null ? '' : v;
+	}
+
+	function dig(obj, path) {
+		return path.reduce((o, k) => (o == null ? undefined : o[k]), obj);
+	}
+
+	function put(obj, path, v) {
+		let o = obj;
+		for (const k of path.slice(0, -1)) o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {};
+		o[path[path.length - 1]] = v;
+	}
+
+	function syncNeeds() {
+		for (const e of document.querySelectorAll('[data-needs]')) {
+			const on = read(field(e.dataset.needs));
+			if (e.matches(FIELD)) {
+				e.disabled = !on;
+				continue;
+			}
+			e.classList.toggle('ytaq-off', !on);
+			for (const i of e.querySelectorAll('input, select, textarea')) i.disabled = !on;
+		}
 	}
 
 	function lines(text) {
@@ -152,67 +193,18 @@
 			}
 		},
 
-		look: {
-			names: ['customCss', 'searchGrid', 'cardHeader', 'hideCardBadges', 'compactCards', 'watchWide', 'watchFitInfo', 'watchSide', 'watchRelated', 'watchDescBelow', 'watchCloseReplay'],
-			sync() {
-				document.querySelector('.ytaq-compact[value="search"]').disabled = !$('searchGrid').checked;
-				const wide = $('watchWide').checked;
-				for (const o of document.querySelectorAll('.ytaq-dep-wide')) {
-					o.classList.toggle('ytaq-off', !wide);
-					for (const i of o.querySelectorAll('input')) i.disabled = !wide;
-				}
-			},
-			render(v) {
-				$('customCss').value = v.customCss || '';
-				$('searchGrid').checked = !!v.searchGrid;
-				$('cardHeader').checked = !!v.cardHeader;
-				$('hideCardBadges').checked = !!v.hideCardBadges;
-				for (const cb of document.querySelectorAll('.ytaq-compact')) cb.checked = !!v.compactCards[cb.value];
-				for (const k of ['watchWide', 'watchFitInfo', 'watchSide', 'watchRelated', 'watchDescBelow', 'watchCloseReplay']) $(k).checked = !!v[k];
-				this.sync();
-			},
-			collect() {
-				this.sync();
-				const out = {
-					customCss: $('customCss').value,
-					searchGrid: $('searchGrid').checked,
-					cardHeader: $('cardHeader').checked,
-					hideCardBadges: $('hideCardBadges').checked,
-					compactCards: Object.fromEntries([...document.querySelectorAll('.ytaq-compact')].map(cb => [cb.value, cb.checked]))
-				};
-				for (const k of ['watchWide', 'watchFitInfo', 'watchSide', 'watchRelated', 'watchDescBelow', 'watchCloseReplay']) out[k] = $(k).checked;
-				return out;
-			}
-		},
-
 		perf: {
-			names: ['perf', 'click', 'embedReferer', 'embedLogin', 'watchHistory', 'popupResume', 'popupInfo'],
+			names: ['embedReferer'],
 			render(v) {
-				for (const k of PERF_KEYS) $('perf-' + k).checked = !!v.perf[k];
-				$('click').value = v.click;
 				$('embedReferer').value = v.embedReferer;
-				$('embedLogin').checked = !!v.embedLogin;
-				$('watchHistory').checked = !!v.watchHistory;
-				$('popupResume').checked = !!v.popupResume;
-				for (const cb of document.querySelectorAll('.ytaq-popupInfo input')) cb.checked = !!v.popupInfo[cb.value];
 			},
 			collect() {
-				const perf = {};
-				for (const k of PERF_KEYS) perf[k] = $('perf-' + k).checked;
-				return {
-					perf,
-					click: $('click').value,
-					embedReferer: $('embedReferer').value.trim() || S.defaults('embedReferer'),
-					embedLogin: $('embedLogin').checked,
-					watchHistory: $('watchHistory').checked,
-					popupResume: $('popupResume').checked,
-					popupInfo: Object.fromEntries([...document.querySelectorAll('.ytaq-popupInfo input')].map(cb => [cb.value, cb.checked]))
-				};
+				return { embedReferer: $('embedReferer').value.trim() || S.defaults('embedReferer') };
 			}
 		},
 
 		antibite: {
-			names: ['antibite', 'titleClean'],
+			names: ['titleClean'],
 			init() {
 				$('title-add').addEventListener('click', () => {
 					$('title-rules').append(ruleRow({ pattern: '', replace: '', on: true }));
@@ -237,24 +229,11 @@
 				}
 				out.textContent = '→ ' + (text.trim() ? text.trim() : sample);
 			},
-			sync() {
-				const on = $('thumbnailEnabled').checked;
-				for (const o of document.querySelectorAll('.ytaq-dep-thumb')) {
-					o.classList.toggle('ytaq-off', !on);
-					for (const i of o.querySelectorAll('input, select')) i.disabled = !on;
-				}
-			},
 			render(v) {
-				$('thumbnailEnabled').checked = !!v.antibite.thumbnailEnabled;
-				$('thumbnailFrame').value = v.antibite.thumbnailFrame;
-				$('shortsVertical').checked = !!v.antibite.shortsVertical;
-				this.sync();
-				for (const cb of document.querySelectorAll('.ytaq-title-place')) cb.checked = !!v.titleClean.places[cb.value];
 				$('title-rules').replaceChildren(...v.titleClean.rules.map(ruleRow));
 				this.test();
 			},
 			collect() {
-				this.sync();
 				const rules = readRules().filter(r => r.pattern);
 				for (const r of rules) {
 					try {
@@ -263,21 +242,12 @@
 						return '正規表現が正しくありません: ' + r.pattern;
 					}
 				}
-				const places = {};
-				for (const cb of document.querySelectorAll('.ytaq-title-place')) places[cb.value] = cb.checked;
-				return {
-					antibite: {
-						thumbnailEnabled: $('thumbnailEnabled').checked,
-						thumbnailFrame: $('thumbnailFrame').value,
-						shortsVertical: $('shortsVertical').checked
-					},
-					titleClean: { places, rules }
-				};
+				return { titleClean: { rules } };
 			}
 		},
 
 		mute: {
-			names: ['mute', 'hideWatched', 'shortsHide', 'homeHide', 'membersOnly'],
+			names: ['mute', 'hideWatched', 'membersOnly'],
 			channels: [],
 			renderChannels() {
 				const box = $('muteChannels');
@@ -303,15 +273,9 @@
 			},
 			render(v) {
 				$('words').value = v.mute.words.join('\n');
-				$('commentWords').checked = !!v.mute.commentWords;
 				this.channels = (v.mute.channels || []).slice();
 				this.renderChannels();
 				$('watchedPercent').value = v.hideWatched.percent;
-				press('.ytaq-watchedPlaces', v.hideWatched.places);
-				press('.ytaq-shortsPlaces', v.shortsHide);
-				$('homeHideShelves').checked = !!v.homeHide.shelves;
-				$('homeHidePlaylists').checked = !!v.homeHide.playlists;
-				$('membersHide').checked = !!v.membersOnly.hide;
 				$('membersExtra').value = (v.membersOnly.extra || []).join('\n');
 				YTaqStore.one('ytaq_memberships').then(m => {
 					const list = m ? [...(m.handles || []), ...(m.ids || [])] : [];
@@ -332,19 +296,16 @@
 				const percent = Math.round(Number($('watchedPercent').value));
 				if (!(percent >= 1 && percent <= 100)) return '見た割合は 1〜100 で入れてください';
 				return {
-					mute: { words, channels: this.channels, commentWords: $('commentWords').checked },
-					hideWatched: { percent, places: pressed('.ytaq-watchedPlaces') },
-					shortsHide: pressed('.ytaq-shortsPlaces'),
-					homeHide: { shelves: $('homeHideShelves').checked, playlists: $('homeHidePlaylists').checked },
-					membersOnly: { hide: $('membersHide').checked, extra: lines($('membersExtra').value) }
+					mute: { words, channels: this.channels },
+					hideWatched: { percent },
+					membersOnly: { extra: lines($('membersExtra').value) }
 				};
 			}
 		},
 
 		playbackrate: {
-			names: ['playbackrate', 'musicNormalRate'],
+			names: ['playbackrate'],
 			render(v) {
-				$('musicNormalRate').checked = !!v.musicNormalRate;
 				$('speedStep').value = v.playbackrate.speedStep;
 				$('speedPresets').value = v.playbackrate.speedPresets.join(', ');
 			},
@@ -356,7 +317,7 @@
 					.filter(n => !isNaN(n) && n > 0 && n <= 16);
 				if (isNaN(speedStep) || speedStep < 0.05 || speedStep > 1.0) return '変える量は 0.05〜1.0 で入れてください';
 				if (speedPresets.length === 0) return '切り替わる速度を1つ以上入れてください';
-				return { playbackrate: { speedStep, speedPresets }, musicNormalRate: $('musicNormalRate').checked };
+				return { playbackrate: { speedStep, speedPresets } };
 			}
 		}
 	};
@@ -378,34 +339,47 @@
 	let loaded = false;
 
 	async function loadAll() {
-		for (const def of Object.values(SECTIONS)) {
-			const values = {};
-			for (const n of def.names) {
-				values[n] = await S.get(n);
-				saved[n] = JSON.stringify(values[n]);
-			}
-			def.render(values);
+		const names = new Set(fields().map(([path]) => path[0]));
+		for (const def of Object.values(SECTIONS)) for (const n of def.names) names.add(n);
+		const values = {};
+		for (const n of names) {
+			values[n] = await S.get(n);
+			saved[n] = JSON.stringify(values[n]);
 		}
+		for (const [path, e] of fields()) write(e, dig(values, path));
+		for (const def of Object.values(SECTIONS)) def.render(values);
+		syncNeeds();
 		loaded = true;
 		updatePreviews();
 	}
 
 	async function saveAll() {
 		if (!loaded) return;
-		let changed = false;
+		syncNeeds();
+		const values = {};
+		for (const n of Object.keys(saved)) values[n] = saved[n] === undefined ? undefined : JSON.parse(saved[n]);
+		for (const [path, e] of fields()) put(values, path, read(e));
+		const skip = new Set();
 		for (const def of Object.values(SECTIONS)) {
 			const result = def.collect();
 			if (typeof result === 'string') {
 				toast(result, 'error');
+				for (const n of def.names) skip.add(n);
 				continue;
 			}
 			for (const [n, value] of Object.entries(result)) {
-				const json = JSON.stringify(value);
-				if (saved[n] === json) continue;
-				saved[n] = json;
-				await S.set(n, value);
-				changed = true;
+				const base = values[n];
+				values[n] = base && typeof base === 'object' && !Array.isArray(base) ? { ...base, ...value } : value;
 			}
+		}
+		let changed = false;
+		for (const [n, value] of Object.entries(values)) {
+			if (skip.has(n)) continue;
+			const json = JSON.stringify(value);
+			if (saved[n] === json) continue;
+			saved[n] = json;
+			await S.set(n, value);
+			changed = true;
 		}
 		if (changed) toast('保存しました', 'success');
 	}
@@ -514,22 +488,23 @@
 
 	function updatePreviews() {
 		const home = document.querySelector('.ytaq-yt-home');
-		home.classList.toggle('ytaq-header', $('cardHeader').checked);
-		home.classList.toggle('ytaq-no-badges', $('hideCardBadges').checked);
-		home.classList.toggle('ytaq-compact-on', document.querySelector('.ytaq-compact[value="home"]').checked);
+		const on = path => read(field(path));
+		home.classList.toggle('ytaq-header', on('cardHeader'));
+		home.classList.toggle('ytaq-no-badges', on('hideCardBadges'));
+		home.classList.toggle('ytaq-compact-on', on('compactCards.home'));
 		const search = document.querySelector('.ytaq-yt-search');
-		const grid = $('searchGrid').checked;
+		const grid = on('searchGrid');
 		search.classList.toggle('ytaq-grid', grid);
-		search.classList.toggle('ytaq-header', grid && $('cardHeader').checked);
-		search.classList.toggle('ytaq-no-badges', $('hideCardBadges').checked);
-		search.classList.toggle('ytaq-compact-on', grid && document.querySelector('.ytaq-compact[value="search"]').checked);
+		search.classList.toggle('ytaq-header', grid && on('cardHeader'));
+		search.classList.toggle('ytaq-no-badges', on('hideCardBadges'));
+		search.classList.toggle('ytaq-compact-on', grid && on('compactCards.search'));
 		const watch = document.querySelector('.ytaq-yt-watch');
-		watch.classList.toggle('ytaq-narrow', !$('watchWide').checked);
-		watch.classList.toggle('ytaq-side', $('watchWide').checked && $('watchSide').checked);
-		watch.classList.toggle('ytaq-related', $('watchRelated').checked);
-		watch.classList.toggle('ytaq-desc', !$('watchRelated').checked && $('watchDescBelow').checked);
+		watch.classList.toggle('ytaq-narrow', !on('watchWide'));
+		watch.classList.toggle('ytaq-side', on('watchWide') && on('watchSide'));
+		watch.classList.toggle('ytaq-related', on('watchRelated'));
+		watch.classList.toggle('ytaq-desc', !on('watchRelated') && on('watchDescBelow'));
 		const popup = document.querySelector('.ytaq-yt-popup');
-		const info = Object.fromEntries([...document.querySelectorAll('.ytaq-popupInfo input')].map(cb => [cb.value, cb.checked]));
+		const info = Object.fromEntries([...field('popupInfo').querySelectorAll('input')].map(cb => [cb.value, cb.checked]));
 		for (const e of popup.querySelectorAll('[data-show]')) e.hidden = !info[e.dataset.show];
 	}
 

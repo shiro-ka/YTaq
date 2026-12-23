@@ -71,17 +71,17 @@
       <div class="tray stack gap-3">
         <h2 class="fs-16 fw-700">カード</h2>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-cardHeader"> チャンネルのアイコンと名前をタイトルの上に出す</label>
+          <label><input type="checkbox" data-set="cardHeader"> チャンネルのアイコンと名前をタイトルの上に出す</label>
           <button class="ytaq-info button button-icon" popovertarget="i-header" aria-label="説明">ⓘ</button>
           <div popover id="i-header" class="tray tray-popup ytaq-tip">カードの上の段にチャンネルを出します。共演者が複数いる動画は、全員の名前を並べます。登録チャンネル・チャンネルのページ・縦のカードにした検索でも同じになります。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-hideCardBadges"> 「新着」「オートダビング版」などの表示を隠す</label>
+          <label><input type="checkbox" data-set="hideCardBadges"> 「新着」「オートダビング版」などの表示を隠す</label>
           <button class="ytaq-info button button-icon" popovertarget="i-badges" aria-label="説明">ⓘ</button>
           <div popover id="i-badges" class="tray tray-popup ytaq-tip">再生数と日付の下に出る「新着」「オートダビング版」「ハイプランキング」などを出さないようにします。ほかのカードの一覧でも同じになります。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-compact" value="home"> カードを小さくして、1行に多く並べる</label>
+          <label><input type="checkbox" data-set="compactCards.home"> カードを小さくして、1行に多く並べる</label>
         </div>
       </div>
     </section>
@@ -93,10 +93,10 @@
       </div>
       <div class="tray stack gap-3">
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-searchGrid"> 検索結果を縦のカードで並べる</label>
+          <label><input type="checkbox" data-set="searchGrid"> 検索結果を縦のカードで並べる</label>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-compact" value="search"> カードを小さくして、1行に多く並べる</label>
+          <label><input type="checkbox" data-set="compactCards.search" data-needs="searchGrid"> カードを小さくして、1行に多く並べる</label>
         </div>
       </div>
     </section>
@@ -128,27 +128,27 @@
       <div class="tray stack gap-3">
         <h2 class="fs-16 fw-700">配置</h2>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-watchWide"> 動画を画面の幅いっぱいに出す</label>
+          <label><input type="checkbox" data-set="watchWide"> 動画を画面の幅いっぱいに出す</label>
           <button class="ytaq-info button button-icon" popovertarget="i-wide" aria-label="説明">ⓘ</button>
           <div popover id="i-wide" class="tray tray-popup ytaq-tip">YouTube のシアターモードを入れ、動画を角の丸い箱にします。自分でシアターモードを切ると、そのページの間だけ元に戻ります。</div>
         </div>
-        <div class="ytaq-opt ytaq-dep-wide row between middle">
-          <label><input type="checkbox" class="ytaq-watchFitInfo"> タイトルとボタンまで1画面に収まる大きさにする</label>
+        <div data-needs="watchWide" class="ytaq-opt row between middle">
+          <label><input type="checkbox" data-set="watchFitInfo"> タイトルとボタンまで1画面に収まる大きさにする</label>
         </div>
-        <div class="ytaq-opt ytaq-dep-wide row between middle">
-          <label><input type="checkbox" class="ytaq-watchSide"> スクロールしたら、動画を小さくしてコメントの横に並べる</label>
+        <div data-needs="watchWide" class="ytaq-opt row between middle">
+          <label><input type="checkbox" data-set="watchSide"> スクロールしたら、動画を小さくしてコメントの横に並べる</label>
         </div>
-        <div class="ytaq-opt ytaq-dep-wide row between middle">
-          <label><input type="checkbox" class="ytaq-watchRelated"> 関連動画を出す</label>
+        <div data-needs="watchWide" class="ytaq-opt row between middle">
+          <label><input type="checkbox" data-set="watchRelated"> 関連動画を出す</label>
         </div>
-        <div class="ytaq-opt ytaq-dep-wide row between middle">
-          <label><input type="checkbox" class="ytaq-watchDescBelow"> 関連動画を出さないときは、空いた場所に概要を出す</label>
+        <div data-needs="watchWide" class="ytaq-opt row between middle">
+          <label><input type="checkbox" data-set="watchDescBelow"> 関連動画を出さないときは、空いた場所に概要を出す</label>
         </div>
       </div>
       <div class="tray stack gap-3">
         <h2 class="fs-16 fw-700">チャット</h2>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-watchCloseReplay"> 配信のアーカイブでは、チャットのリプレイを閉じておく</label>
+          <label><input type="checkbox" data-set="watchCloseReplay"> 配信のアーカイブでは、チャットのリプレイを閉じておく</label>
         </div>
       </div>
     </section>
@@ -158,7 +158,7 @@
       <div class="tray stack gap-3">
         <div class="ytaq-opt row between middle">
           <label>動画を押したとき
-            <select class="ytaq-click">
+            <select data-set="click">
               <option value="popup">ポップアップで見る</option>
               <option value="newtab">新しいタブで開く</option>
               <option value="normal">YouTube のまま</option>
@@ -195,7 +195,7 @@
           <button class="ytaq-info button button-icon" popovertarget="i-info" aria-label="説明">ⓘ</button>
           <div popover id="i-info" class="tray tray-popup ytaq-tip">概要・公開日・再生数・フォルダは小さい情報（1本約5KB）から、チャンネルのアイコン・高評価・低評価・チャンネル登録・高評価の数は動画のページの情報（1本約72KB）から取ります。動画のページの情報は、使う項目を全部オフにすると取りに行きません。</div>
         </div>
-        <div class="ytaq-popupInfo ytaq-checks grid">
+        <div class="ytaq-checks grid" data-set="popupInfo">
           <label><input type="checkbox" value="avatar"> チャンネルのアイコン</label>
           <label><input type="checkbox" value="date"> 公開日</label>
           <label><input type="checkbox" value="views"> 再生数</label>
@@ -214,15 +214,15 @@
       <div class="tray stack gap-3">
         <h2 class="fs-16 fw-700">再生</h2>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-popupResume"> 途中まで見た動画は、その位置から始める</label>
+          <label><input type="checkbox" data-set="popupResume"> 途中まで見た動画は、その位置から始める</label>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-watchHistory"> 視聴履歴に残す</label>
+          <label><input type="checkbox" data-set="watchHistory"> 視聴履歴に残す</label>
           <button class="ytaq-info button button-icon" popovertarget="i-history" aria-label="説明">ⓘ</button>
           <div popover id="i-history" class="tray tray-popup ytaq-tip">ポップアップの再生は、そのままだと YouTube の視聴履歴に載らず、見た動画がおすすめに出続けます。オンにすると、5秒以上再生した時点で、再生ページと同じ履歴の記録を YTaq が代わりに送ります。YouTube の内部の仕組みに頼っているので、知らせなく残らなくなることがあります。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-embedLogin"> ログインした状態で再生する</label>
+          <label><input type="checkbox" data-set="embedLogin"> ログインした状態で再生する</label>
           <button class="ytaq-info button button-icon" popovertarget="i-login" aria-label="説明">ⓘ</button>
           <div popover id="i-login" class="tray tray-popup ytaq-tip">オンだと年齢制限やメンバー限定の動画も再生でき、速度も 2 倍より上にできます。オフにすると Cookie を送らない埋め込みを使い、少し軽くなる代わりに、それらは再生できず速度は 2 倍までになります。オンでエラー 152 が出るときはオフを試してください。</div>
         </div>
@@ -242,10 +242,10 @@
       <div class="row between middle"><h1 class="fs-24 fw-700">登録チャンネル</h1><button class="ytaq-reset button button-outline">既定に戻す</button></div>
       <div class="tray stack gap-3">
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-compact" value="subs"> 登録チャンネルのカードを小さくする</label>
+          <label><input type="checkbox" data-set="compactCards.subs"> 登録チャンネルのカードを小さくする</label>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-compact" value="channel"> チャンネルのページのカードを小さくする</label>
+          <label><input type="checkbox" data-set="compactCards.channel"> チャンネルのページのカードを小さくする</label>
         </div>
       </div>
     </section>
@@ -257,7 +257,7 @@
         <div class="row between middle">
           <h2 class="fs-16 fw-700">Shorts</h2>
         </div>
-        <div class="ytaq-shortsPlaces ytaq-places row wrap">
+        <div class="ytaq-places row wrap" data-set="shortsHide">
           <button value="home">ホーム</button><button value="search">検索</button><button value="subs">登録チャンネル</button><button value="channel">チャンネルのページ</button><button value="related">関連動画</button><button value="guide">サイドバーの「ショート」</button>
         </div>
       </div>
@@ -265,10 +265,10 @@
       <div class="tray stack gap-3">
         <h2 class="fs-16 fw-700">ホームに挟まるもの</h2>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-homeHideShelves"> ニュース速報やメンバーシップのおすすめ</label>
+          <label><input type="checkbox" data-set="homeHide.shelves"> ニュース速報やメンバーシップのおすすめ</label>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-homeHidePlaylists"> 再生リストとミックスリスト</label>
+          <label><input type="checkbox" data-set="homeHide.playlists"> 再生リストとミックスリスト</label>
         </div>
       </div>
 
@@ -281,7 +281,7 @@
         <div class="row wrap">
           <div class="field"><input type="number" class="ytaq-watchedPercent" min="1" max="100" step="1" aria-label="割合"><span>% 以上見た動画</span></div>
         </div>
-        <div class="ytaq-watchedPlaces ytaq-places row wrap">
+        <div class="ytaq-places row wrap" data-set="hideWatched.places">
           <button value="home">ホーム</button><button value="search">検索</button><button value="related">関連動画</button><button value="feed">フォルダ</button><button value="subs">登録チャンネル</button><button value="channel">チャンネルのページ</button><button value="explore">ハッシュタグ・探索</button>
         </div>
       </div>
@@ -293,7 +293,7 @@
           <div popover id="i-words" class="tray tray-popup ytaq-tip">タイトルに含まれていたら隠します。全角と半角、大文字と小文字は区別しません。/…/ で囲むと正規表現になります。チャンネルのページでは隠しません。</div>
         </div>
         <textarea class="ytaq-words w-full" rows="4" placeholder="1行に1つ"></textarea>
-        <label><input type="checkbox" class="ytaq-commentWords"> コメントも同じ単語で隠す</label>
+        <label><input type="checkbox" data-set="mute.commentWords"> コメントも同じ単語で隠す</label>
       </div>
 
       <div class="tray stack gap-3">
@@ -311,7 +311,7 @@
           <button class="ytaq-info button button-icon" popovertarget="i-mem" aria-label="説明">ⓘ</button>
           <div popover id="i-mem" class="tray tray-popup ytaq-tip">入っているメンバーシップは、YouTube の「メンバーシップと購入」から読み取ります。チャンネルのページでは隠しません。</div>
         </div>
-        <label><input type="checkbox" class="ytaq-membersHide"> 入っていないメンバーシップのメンバー限定動画</label>
+        <label><input type="checkbox" data-set="membersOnly.hide"> 入っていないメンバーシップのメンバー限定動画</label>
         <div class="typeset"><details>
           <summary>詳しい設定</summary>
           <div class="stack py-3">
@@ -329,17 +329,17 @@
       <div class="tray stack gap-3">
         <h2 class="fs-16 fw-700">サムネイル</h2>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-thumbnailEnabled"> 動画の中の場面をサムネイルにする</label>
+          <label><input type="checkbox" data-set="antibite.thumbnailEnabled"> 動画の中の場面をサムネイルにする</label>
         </div>
-        <label class="row ytaq-dep-thumb">場面
-          <select class="ytaq-thumbnailFrame">
+        <label data-needs="antibite.thumbnailEnabled" class="row">場面
+          <select data-set="antibite.thumbnailFrame">
             <option value="hq1">はじめのほう</option>
             <option value="mq2">まんなか</option>
             <option value="hq3">おわりのほう</option>
           </select>
         </label>
-        <div class="ytaq-opt ytaq-dep-thumb row between middle">
-          <label><input type="checkbox" class="ytaq-shortsVertical"> Shorts は縦長の場面を使う</label>
+        <div data-needs="antibite.thumbnailEnabled" class="ytaq-opt row between middle">
+          <label><input type="checkbox" data-set="antibite.shortsVertical"> Shorts は縦長の場面を使う</label>
           <button class="ytaq-info button button-icon" popovertarget="i-vert" aria-label="説明">ⓘ</button>
           <div popover id="i-vert" class="tray tray-popup ytaq-tip">Shorts のサムネイルの両脇の帯が消えます。1枚の読み込みは約10KBから約130KBに増えます。</div>
         </div>
@@ -350,11 +350,11 @@
           <button class="ytaq-info button button-icon" popovertarget="i-title" aria-label="説明">ⓘ</button>
           <div popover id="i-title" class="tray tray-popup ytaq-tip">正規表現に当たった部分を、置き換え先の文字に置き換えます。置き換え先が空なら消します。整形するとタイトルが空になるときは、そのままにします。</div>
         </div>
-        <div class="row wrap">
-          <label><input type="checkbox" class="ytaq-title-place" value="list"> 一覧（ホーム・検索・チャンネル・関連動画）</label>
-          <label><input type="checkbox" class="ytaq-title-place" value="feed"> フォルダの新着</label>
-          <label><input type="checkbox" class="ytaq-title-place" value="popup"> ポップアップの見出し</label>
-          <label><input type="checkbox" class="ytaq-title-place" value="watch"> 再生ページのタイトル</label>
+        <div class="row wrap" data-set="titleClean.places">
+          <label><input type="checkbox" value="list"> 一覧（ホーム・検索・チャンネル・関連動画）</label>
+          <label><input type="checkbox" value="feed"> フォルダの新着</label>
+          <label><input type="checkbox" value="popup"> ポップアップの見出し</label>
+          <label><input type="checkbox" value="watch"> 再生ページのタイトル</label>
         </div>
         <div class="ytaq-title-rules stack"></div>
         <div class="row"><button class="ytaq-title-add button button-outline">ルールを足す</button></div>
@@ -377,7 +377,7 @@
           <input type="text" class="ytaq-speedPresets w-full" placeholder="1.0, 1.25, 1.5, 1.75, 2.0, 4.0">
         </label>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-musicNormalRate"> 音楽の動画はチャンネルの速度を使わず、1.0 倍で再生する</label>
+          <label><input type="checkbox" data-set="musicNormalRate"> 音楽の動画はチャンネルの速度を使わず、1.0 倍で再生する</label>
           <button class="ytaq-info button button-icon" popovertarget="i-music" aria-label="説明">ⓘ</button>
           <div popover id="i-music" class="tray tray-popup ytaq-tip">サムネイルに ♪ の印がある動画を音楽として扱います。印が分からない開き方（URL を直接開いたときなど）では、動画のカテゴリが「音楽」かで決めます。音楽の動画で変えた速度は、チャンネルの速度として覚えません。</div>
         </div>
@@ -421,32 +421,32 @@
       <div class="row between middle"><h1 class="fs-24 fw-700">軽量化</h1><button class="ytaq-reset button button-outline">既定に戻す</button></div>
       <div class="tray stack gap-3">
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-perf-hoverPreview"> サムネイルにマウスを乗せたときの再生を止める</label>
+          <label><input type="checkbox" data-set="perf.hoverPreview"> サムネイルにマウスを乗せたときの再生を止める</label>
           <button class="ytaq-info button button-icon" popovertarget="i-hover" aria-label="説明">ⓘ</button>
           <div popover id="i-hover" class="tray tray-popup ytaq-tip">乗せるだけで別の動画の読み込みが始まるのを止めます。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-perf-ambient"> 再生ページの動画のまわりの光を止める</label>
+          <label><input type="checkbox" data-set="perf.ambient"> 再生ページの動画のまわりの光を止める</label>
           <button class="ytaq-info button button-icon" popovertarget="i-ambient" aria-label="説明">ⓘ</button>
           <div popover id="i-ambient" class="tray tray-popup ytaq-tip">動画の縮小した絵をぼかして後ろに描き続ける演出（アンビエントモード）です。再生中ずっと CPU を使います。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-perf-lazyOffscreen"> 画面の外のカードとコメントを描かない</label>
+          <label><input type="checkbox" data-set="perf.lazyOffscreen"> 画面の外のカードとコメントを描かない</label>
           <button class="ytaq-info button button-icon" popovertarget="i-lazy" aria-label="説明">ⓘ</button>
           <div popover id="i-lazy" class="tray tray-popup ytaq-tip">ホーム 327 件で測ったときは差が出ませんでした。ページの高さが変わることがあります。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-perf-animations"> アニメーションを止める</label>
+          <label><input type="checkbox" data-set="perf.animations"> アニメーションを止める</label>
           <button class="ytaq-info button button-icon" popovertarget="i-anim" aria-label="説明">ⓘ</button>
           <div popover id="i-anim" class="tray tray-popup ytaq-tip">ボタンを押したときの波紋や、切り替えの動きを止めます。読み込み中の丸は止めません。測ったときは差が出なかったので、好みで選んでください。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-perf-avoid60fps"> 60fps の動画を 30fps で再生する</label>
+          <label><input type="checkbox" data-set="perf.avoid60fps"> 60fps の動画を 30fps で再生する</label>
           <button class="ytaq-info button button-icon" popovertarget="i-60fps" aria-label="説明">ⓘ</button>
           <div popover id="i-60fps" class="tray tray-popup ytaq-tip">60fps の形式を選ばないようにします。60fps でしか配信されていない画質は選べなくなります（試した動画では 720p まで）。次に開いた動画から反映されます。</div>
         </div>
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-perf-preferH264"> H.264 の形式で再生する</label>
+          <label><input type="checkbox" data-set="perf.preferH264"> H.264 の形式で再生する</label>
           <button class="ytaq-info button button-icon" popovertarget="i-h264" aria-label="説明">ⓘ</button>
           <div popover id="i-h264" class="tray tray-popup ytaq-tip">AV1 と VP9 を選ばないようにします。パソコンによっては、H.264 のほうが GPU で再生されて軽くなります。H.264 は 1080p までなので、1440p と 4K は選べなくなります。次に開いた動画から反映されます。</div>
         </div>
@@ -456,7 +456,7 @@
     <section class="ytaq-page stack gap-4" data-page="css" data-reset="customCss" hidden>
       <div class="row between middle"><h1 class="fs-24 fw-700">カスタム CSS</h1><button class="ytaq-reset button button-outline">既定に戻す</button></div>
       <div class="tray stack gap-3">
-        <textarea class="ytaq-customCss w-full" rows="10" spellcheck="false" placeholder="html { --ytaq-color-bg: oklch(18% 0.05 150); }"></textarea>
+        <textarea class="w-full" data-set="customCss" rows="10" spellcheck="false" placeholder="html { --ytaq-color-bg: oklch(18% 0.05 150); }"></textarea>
         <span class="note fs-12">YouTube のすべてのページに入ります。設定画面には入りません。</span>
       </div>
     </section>
