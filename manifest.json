@@ -77,6 +77,11 @@
         "rate/ytaq-rate-manager.js",
         "rate/ytaq-rate-ui.js",
         "title/ytaq-title.js",
+        "mute/ytaq-mute-rules.js",
+        "mute/ytaq-mute-owners.js",
+        "mute/ytaq-mute-watched.js",
+        "mute/ytaq-mute-members.js",
+        "mute/ytaq-mute-buttons.js",
         "mute/ytaq-mute.js"
       ],
       "css": [

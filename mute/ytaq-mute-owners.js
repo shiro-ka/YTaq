@@ -1,0 +1,80 @@
+(function () {
+	'use strict';
+
+	const YTaq = window.YTaq;
+	const M = window.YTaqMuteShared;
+
+	const OWNERS_KEY = 'ytaq_short_owners';
+	const OWNERS_MAX = 3000;
+	const LOOKUPS_AT_ONCE = 4;
+	const owners = new Map();
+	const queue = [];
+	const asked = new Set();
+	let running = 0;
+	let saveTimer = 0;
+
+	function linklessOwner(el) {
+		const links = el.querySelectorAll(M.CHANNEL_LINKS);
+		if (links.length || (el.dataset && el.dataset.channel)) return undefined;
+		const a = el.querySelector('a[href^="/shorts/"], a[href^="/watch?v="]');
+		const id = a && YTaq.videoId(a.getAttribute('href'));
+		if (!id) return undefined;
+		if (owners.has(id)) return owners.get(id);
+		lookup(id);
+		return null;
+	}
+
+	function lookup(videoId) {
+		if (asked.has(videoId)) return;
+		asked.add(videoId);
+		queue.push(videoId);
+		pump();
+	}
+
+	function pump() {
+		while (running < LOOKUPS_AT_ONCE && queue.length) {
+			const videoId = queue.shift();
+			running++;
+			fetchOwner(videoId).then(handle => {
+				owners.set(videoId, handle);
+				saveOwners();
+			}).finally(() => {
+				running--;
+				M.recheckPending();
+				pump();
+			});
+		}
+	}
+
+	async function fetchOwner(videoId) {
+		try {
+			const url = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + videoId);
+			const res = await fetch(url, { credentials: 'omit' });
+			if (!res.ok) return '';
+			const json = await res.json();
+			return M.handleOf(new URL(json.author_url).pathname) || '';
+		} catch {
+			return '';
+		}
+	}
+
+	function saveOwners() {
+		clearTimeout(saveTimer);
+		saveTimer = setTimeout(() => {
+			while (owners.size > OWNERS_MAX) owners.delete(owners.keys().next().value);
+			YTaqStore.set({ [OWNERS_KEY]: Object.fromEntries(owners) });
+		}, 2000);
+	}
+
+	function loadOwners() {
+		return YTaq.getStorage(OWNERS_KEY, {}).then(v => {
+			for (const [k, h] of Object.entries(v || {})) if (!owners.has(k)) owners.set(k, h);
+			M.version++;
+			M.schedule();
+		});
+	}
+
+	M.OWNERS_KEY = OWNERS_KEY;
+	M.linklessOwner = linklessOwner;
+	M.loadOwners = loadOwners;
+})();
