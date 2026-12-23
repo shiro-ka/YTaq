@@ -70,6 +70,8 @@
         "popup/ytaq-history.js",
         "popup/ytaq-popup-info.js",
         "popup/ytaq-popup-comments.js",
+        "popup/ytaq-popup-player.js",
+        "popup/ytaq-popup-rate.js",
         "popup/ytaq-popup.js",
         "home/ytaq-home.js",
         "home/ytaq-card-collab.js",
