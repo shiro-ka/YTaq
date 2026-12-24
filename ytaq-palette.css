@@ -107,13 +107,13 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0513 212);
 }
 
-[data-ytaq-theme~="hadal"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
-:where([data-ytaq-theme~="hadal"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
+[data-ytaq-theme~="hadal"][data-ytaq-theme~="aqua"],
+:where([data-ytaq-theme="hadal"], [data-ytaq-theme="hadal "], [data-ytaq-theme=" hadal"], [data-ytaq-theme=" hadal "]) {
   --ytaq-color-accent: oklch(74.00% 0.1159 255);
   --ytaq-color-accent-tint: oklch(36.00% 0.0550 255);
 }
 
-[data-ytaq-theme~="hadal"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
+[data-ytaq-theme~="hadal"][data-ytaq-theme~="uni"] {
   --ytaq-color-accent: oklch(74.00% 0.1171 282);
   --ytaq-color-accent-tint: oklch(36.00% 0.0560 282);
 }
@@ -123,7 +123,7 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0555 308);
 }
 
-[data-ytaq-theme~="hadal"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
+[data-ytaq-theme~="hadal"][data-ytaq-theme~="la-mer"] {
   --ytaq-color-accent: oklch(74.00% 0.2122 332);
   --ytaq-color-accent-tint: oklch(36.00% 0.0540 332);
 }
@@ -153,13 +153,13 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0579 212);
 }
 
-[data-ytaq-theme~="trench"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
-:where([data-ytaq-theme~="trench"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
+[data-ytaq-theme~="trench"][data-ytaq-theme~="aqua"],
+:where([data-ytaq-theme="trench"], [data-ytaq-theme="trench "], [data-ytaq-theme=" trench"], [data-ytaq-theme=" trench "]) {
   --ytaq-color-accent: oklch(74.00% 0.1159 255);
   --ytaq-color-accent-tint: oklch(36.00% 0.0876 255);
 }
 
-[data-ytaq-theme~="trench"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
+[data-ytaq-theme~="trench"][data-ytaq-theme~="uni"] {
   --ytaq-color-accent: oklch(74.00% 0.1171 282);
   --ytaq-color-accent-tint: oklch(36.00% 0.0884 282);
 }
@@ -169,7 +169,7 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0750 308);
 }
 
-[data-ytaq-theme~="trench"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
+[data-ytaq-theme~="trench"][data-ytaq-theme~="la-mer"] {
   --ytaq-color-accent: oklch(74.00% 0.2122 332);
   --ytaq-color-accent-tint: oklch(36.00% 0.0542 332);
 }
@@ -199,13 +199,13 @@
   --ytaq-color-accent-tint: oklch(34.50% 0.0500 212);
 }
 
-[data-ytaq-theme~="fjord"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
-:where([data-ytaq-theme~="fjord"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
+[data-ytaq-theme~="fjord"][data-ytaq-theme~="aqua"],
+:where([data-ytaq-theme="fjord"], [data-ytaq-theme="fjord "], [data-ytaq-theme=" fjord"], [data-ytaq-theme=" fjord "]) {
   --ytaq-color-accent: oklch(74.00% 0.1159 255);
   --ytaq-color-accent-tint: oklch(34.50% 0.0806 255);
 }
 
-[data-ytaq-theme~="fjord"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
+[data-ytaq-theme~="fjord"][data-ytaq-theme~="uni"] {
   --ytaq-color-accent: oklch(74.00% 0.1171 282);
   --ytaq-color-accent-tint: oklch(34.50% 0.0870 282);
 }
@@ -215,7 +215,7 @@
   --ytaq-color-accent-tint: oklch(34.50% 0.0801 308);
 }
 
-[data-ytaq-theme~="fjord"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
+[data-ytaq-theme~="fjord"][data-ytaq-theme~="la-mer"] {
   --ytaq-color-accent: oklch(74.00% 0.2122 332);
   --ytaq-color-accent-tint: oklch(34.50% 0.0642 332);
 }
@@ -245,13 +245,13 @@
   --ytaq-color-accent-tint: oklch(44.00% 0.0594 212);
 }
 
-[data-ytaq-theme~="shoal"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
-:where([data-ytaq-theme~="shoal"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
+[data-ytaq-theme~="shoal"][data-ytaq-theme~="aqua"],
+:where([data-ytaq-theme="shoal"], [data-ytaq-theme="shoal "], [data-ytaq-theme=" shoal"], [data-ytaq-theme=" shoal "]) {
   --ytaq-color-accent: oklch(80.00% 0.0615 255);
   --ytaq-color-accent-tint: oklch(44.00% 0.0696 255);
 }
 
-[data-ytaq-theme~="shoal"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
+[data-ytaq-theme~="shoal"][data-ytaq-theme~="uni"] {
   --ytaq-color-accent: oklch(80.00% 0.0621 282);
   --ytaq-color-accent-tint: oklch(44.00% 0.0688 282);
 }
@@ -261,7 +261,7 @@
   --ytaq-color-accent-tint: oklch(44.00% 0.0627 308);
 }
 
-[data-ytaq-theme~="shoal"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
+[data-ytaq-theme~="shoal"][data-ytaq-theme~="la-mer"] {
   --ytaq-color-accent: oklch(80.00% 0.1079 332);
   --ytaq-color-accent-tint: oklch(44.00% 0.0543 332);
 }
