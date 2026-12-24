@@ -1,3 +1,17 @@
+html[dark][data-ytaq-theme],
+html[data-ytaq-theme] ytd-masthead.shell,
+html[data-ytaq-theme] :is(#guide-skeleton, #home-container-skeleton, #home-chips) {
+  background-color: var(--ytaq-color-bg) !important;
+}
+
+html[data-ytaq-theme] #home-chips {
+  border-color: var(--ytaq-color-line-weak) !important;
+}
+
+html[data-ytaq-theme] :is(#home-page-skeleton .skeleton-bg-color, .masthead-skeleton-icon) {
+  background-color: var(--ytaq-color-panel) !important;
+}
+
 html[data-ytaq-theme] ytd-app {
   background: var(--ytaq-color-bg) !important;
 }
