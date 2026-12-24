@@ -7,6 +7,7 @@
 
 	function setReferer(details) {
 		if (!embedReferer) return;
+		if (!/^https:\/\/www\.youtube\.com\//.test(details.documentUrl || details.originUrl || '')) return;
 		const headers = details.requestHeaders.filter(h => h.name.toLowerCase() !== 'referer');
 		headers.push({ name: 'Referer', value: embedReferer });
 		return { requestHeaders: headers };
