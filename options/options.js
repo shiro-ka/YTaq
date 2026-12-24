@@ -2,8 +2,6 @@
 	'use strict';
 
 	const S = YTaqSettings;
-	const THEME_BLOCK = /^\[data-ytaq-theme~="([a-z]+)"\] \{/gm;
-	const ACCENT_BLOCK = /^\[data-ytaq-theme~="([a-z]+)"\]\[data-ytaq-theme~="([a-z]+)"\] \{/gm;
 
 	function $(cls) {
 		return document.querySelector('.ytaq-' + cls);
@@ -21,12 +19,9 @@
 		return `linear-gradient(to right, ${stops.join(', ')})`;
 	}
 
-	async function loadPalette() {
-		const css = await (await fetch(chrome.runtime.getURL('ytaq-palette.css'))).text();
-		const map = new Map();
-		for (const m of css.matchAll(THEME_BLOCK)) map.set(m[1], []);
-		for (const m of css.matchAll(ACCENT_BLOCK)) if (map.has(m[1])) map.get(m[1]).push(m[2]);
-		return map;
+	function loadPalette() {
+		const accents = Object.keys(YTaqColor.ACCENTS);
+		return new Map(Object.keys(YTaqColor.THEMES).map(t => [t, accents]));
 	}
 
 	function fillSelect(select, values, selected, custom) {
@@ -140,7 +135,7 @@
 		theme: {
 			names: ['theme'],
 			async init() {
-				palette = await loadPalette();
+				palette = loadPalette();
 				const name = $('theme-name');
 				const accent = $('theme-accent');
 				const update = () => {

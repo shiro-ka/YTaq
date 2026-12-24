@@ -107,12 +107,13 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0513 212);
 }
 
-[data-ytaq-theme~="hadal"][data-ytaq-theme~="blue"] {
+[data-ytaq-theme~="hadal"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
+:where([data-ytaq-theme~="hadal"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
   --ytaq-color-accent: oklch(74.00% 0.1159 255);
   --ytaq-color-accent-tint: oklch(36.00% 0.0550 255);
 }
 
-[data-ytaq-theme~="hadal"][data-ytaq-theme~="indigo"] {
+[data-ytaq-theme~="hadal"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
   --ytaq-color-accent: oklch(74.00% 0.1171 282);
   --ytaq-color-accent-tint: oklch(36.00% 0.0560 282);
 }
@@ -122,7 +123,7 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0555 308);
 }
 
-[data-ytaq-theme~="hadal"][data-ytaq-theme~="magenta"] {
+[data-ytaq-theme~="hadal"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
   --ytaq-color-accent: oklch(74.00% 0.2122 332);
   --ytaq-color-accent-tint: oklch(36.00% 0.0540 332);
 }
@@ -152,12 +153,13 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0579 212);
 }
 
-[data-ytaq-theme~="trench"][data-ytaq-theme~="blue"] {
+[data-ytaq-theme~="trench"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
+:where([data-ytaq-theme~="trench"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
   --ytaq-color-accent: oklch(74.00% 0.1159 255);
   --ytaq-color-accent-tint: oklch(36.00% 0.0876 255);
 }
 
-[data-ytaq-theme~="trench"][data-ytaq-theme~="indigo"] {
+[data-ytaq-theme~="trench"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
   --ytaq-color-accent: oklch(74.00% 0.1171 282);
   --ytaq-color-accent-tint: oklch(36.00% 0.0884 282);
 }
@@ -167,7 +169,7 @@
   --ytaq-color-accent-tint: oklch(36.00% 0.0750 308);
 }
 
-[data-ytaq-theme~="trench"][data-ytaq-theme~="magenta"] {
+[data-ytaq-theme~="trench"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
   --ytaq-color-accent: oklch(74.00% 0.2122 332);
   --ytaq-color-accent-tint: oklch(36.00% 0.0542 332);
 }
@@ -197,12 +199,13 @@
   --ytaq-color-accent-tint: oklch(34.50% 0.0500 212);
 }
 
-[data-ytaq-theme~="fjord"][data-ytaq-theme~="blue"] {
+[data-ytaq-theme~="fjord"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
+:where([data-ytaq-theme~="fjord"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
   --ytaq-color-accent: oklch(74.00% 0.1159 255);
   --ytaq-color-accent-tint: oklch(34.50% 0.0806 255);
 }
 
-[data-ytaq-theme~="fjord"][data-ytaq-theme~="indigo"] {
+[data-ytaq-theme~="fjord"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
   --ytaq-color-accent: oklch(74.00% 0.1171 282);
   --ytaq-color-accent-tint: oklch(34.50% 0.0870 282);
 }
@@ -212,7 +215,7 @@
   --ytaq-color-accent-tint: oklch(34.50% 0.0801 308);
 }
 
-[data-ytaq-theme~="fjord"][data-ytaq-theme~="magenta"] {
+[data-ytaq-theme~="fjord"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
   --ytaq-color-accent: oklch(74.00% 0.2122 332);
   --ytaq-color-accent-tint: oklch(34.50% 0.0642 332);
 }
@@ -242,12 +245,13 @@
   --ytaq-color-accent-tint: oklch(44.00% 0.0594 212);
 }
 
-[data-ytaq-theme~="shoal"][data-ytaq-theme~="blue"] {
+[data-ytaq-theme~="shoal"]:is([data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"]),
+:where([data-ytaq-theme~="shoal"]:not([data-ytaq-theme~="clown"], [data-ytaq-theme~="turtle"], [data-ytaq-theme~="konbu"], [data-ytaq-theme~="jelly"], [data-ytaq-theme~="aqua"], [data-ytaq-theme~="blue"], [data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"], [data-ytaq-theme~="coral"], [data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"], [data-ytaq-theme~="seal"])) {
   --ytaq-color-accent: oklch(80.00% 0.0615 255);
   --ytaq-color-accent-tint: oklch(44.00% 0.0696 255);
 }
 
-[data-ytaq-theme~="shoal"][data-ytaq-theme~="indigo"] {
+[data-ytaq-theme~="shoal"]:is([data-ytaq-theme~="uni"], [data-ytaq-theme~="indigo"]) {
   --ytaq-color-accent: oklch(80.00% 0.0621 282);
   --ytaq-color-accent-tint: oklch(44.00% 0.0688 282);
 }
@@ -257,7 +261,7 @@
   --ytaq-color-accent-tint: oklch(44.00% 0.0627 308);
 }
 
-[data-ytaq-theme~="shoal"][data-ytaq-theme~="magenta"] {
+[data-ytaq-theme~="shoal"]:is([data-ytaq-theme~="la-mer"], [data-ytaq-theme~="magenta"]) {
   --ytaq-color-accent: oklch(80.00% 0.1079 332);
   --ytaq-color-accent-tint: oklch(44.00% 0.0543 332);
 }
@@ -265,5 +269,33 @@
 [data-ytaq-theme~="shoal"][data-ytaq-theme~="seal"] {
   --ytaq-color-accent: oklch(80.00% 0.0779 355);
   --ytaq-color-accent-tint: oklch(44.00% 0.0500 355);
+}
+
+:where(:root:not([data-ytaq-theme], :has([data-ytaq-theme]))) {
+  color-scheme: dark;
+  --ytaq-color-hover: oklch(55.00% 0.0000 0 / 0.1);
+  --ytaq-color-line-weak: oklch(100.00% 0.0000 0 / 0.15);
+  --ytaq-color-line-strong: oklch(100.00% 0.0000 0 / 0.25);
+  --ytaq-color-field: oklch(100.00% 0.0000 0 / 0.07);
+  --ytaq-color-backdrop: oklch(0.00% 0.0000 0 / 0.72);
+  --ytaq-gray-hue: 270;
+  --ytaq-gray-chroma: 0.04;
+  --ytaq-text-chroma: 0.015;
+  --ytaq-color-bg: oklch(21.00% var(--ytaq-gray-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-panel: oklch(25.00% var(--ytaq-gray-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-item: oklch(31.00% var(--ytaq-gray-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-tint: oklch(36.00% var(--ytaq-gray-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-text: oklch(94.00% var(--ytaq-text-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-text-control: oklch(86.00% var(--ytaq-text-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-text-note: oklch(78.00% var(--ytaq-text-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-text-disabled: oklch(62.00% var(--ytaq-text-chroma) var(--ytaq-gray-hue));
+  --ytaq-color-error: oklch(73.00% 0.1580 22);
+  --ytaq-color-warning: oklch(82.00% 0.1592 90);
+  --ytaq-color-success: oklch(76.00% 0.1785 155);
+  --ytaq-color-error-tint: oklch(36.00% 0.0700 15);
+  --ytaq-color-warning-tint: oklch(36.00% 0.0500 90);
+  --ytaq-color-success-tint: oklch(36.00% 0.0500 155);
+  --ytaq-color-accent: oklch(74.00% 0.1159 255);
+  --ytaq-color-accent-tint: oklch(36.00% 0.0876 255);
 }
 }

@@ -2,7 +2,14 @@
 	'use strict';
 
 	const TABLE = {
-		theme: { key: 'ytaq_theme', value: { theme: 'trench', accent: 'blue', primaryHue: 270, accentHue: 255 } },
+		theme: {
+			key: 'ytaq_theme',
+			value: { theme: 'trench', accent: 'aqua', primaryHue: 270, accentHue: 255 },
+			upgrade: v => {
+				const renamed = globalThis.YTaqThemes && YTaqThemes.renamed;
+				return renamed && renamed[v.accent] ? Object.assign({}, v, { accent: renamed[v.accent] }) : v;
+			}
+		},
 		customCss: { key: 'ytaq_custom_css', value: '' },
 		musicNormalRate: { key: 'ytaq_music_normal_rate', value: true },
 		perf: {
@@ -81,7 +88,8 @@
 	function resolve(name, stored) {
 		const d = defaults(name);
 		if (stored === undefined || stored === null) return d;
-		return plain(d) && plain(stored) ? merge(d, stored) : stored;
+		const v = plain(d) && plain(stored) ? merge(d, stored) : stored;
+		return entry(name).upgrade ? entry(name).upgrade(v) : v;
 	}
 
 	YTaqStore.prime(Object.values(TABLE).map(e => e.key));

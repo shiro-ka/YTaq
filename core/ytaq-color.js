@@ -4,7 +4,7 @@
 	const { ladders: LADDERS, themes: THEMES, accents: ACCENTS, semantic: SEMANTIC, semOffset: SEM_OFFSET } = YTaqThemes;
 	const { selected: SELECTED, tintHue: TINT_HUE, semantic: NEAR } = YTaqThemes.floors;
 	const CUSTOM_BASE = 'trench';
-	const CUSTOM_ACCENT_BASE = 'blue';
+	const CUSTOM_ACCENT_BASE = 'aqua';
 
 	function toLinear(L, C, H) {
 		const a = C * Math.cos(H * Math.PI / 180);
