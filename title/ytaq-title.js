@@ -132,7 +132,8 @@
 			for (let i = 0; i < added.length; i++) {
 				const n = added[i];
 				if (n.matches) {
-					if (n.matches(selector)) process(n);
+					const host = n.closest(selector);
+					if (host) process(host);
 					if (n.matches(RECYCLE_ROOTS)) observeRoot(n);
 				}
 				if (n.firstElementChild) {
