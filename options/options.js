@@ -322,6 +322,7 @@
 		}
 	};
 
+	const FAILED = '保存できませんでした';
 	let toastTimer = 0;
 	function toast(text, tone) {
 		const el = $('status');
@@ -373,17 +374,25 @@
 			}
 		}
 		let changed = false;
+		let broken = false;
 		for (const [n, value] of Object.entries(values)) {
 			if (skip.has(n)) continue;
 			const json = JSON.stringify(value);
 			if (saved[n] === json) continue;
-			const base = saved[n] === undefined ? undefined : JSON.parse(saved[n]);
+			const before = saved[n];
 			saved[n] = json;
-			await S.merge(n, base, value);
-			changed = true;
+			try {
+				await S.merge(n, before === undefined ? undefined : JSON.parse(before), value);
+				changed = true;
+			} catch {
+				saved[n] = before;
+				broken = true;
+			}
 		}
-		if (changed) toast('保存しました', 'success');
-		await refresh();
+		if (broken) toast(FAILED, 'error');
+		else if (changed) toast('保存しました', 'success');
+		if (broken && !typing()) await loadAll();
+		else await refresh();
 	}
 
 	function typing() {
@@ -415,7 +424,11 @@
 	}
 
 	async function resetPage(page) {
-		await S.reset((page.dataset.reset || '').split(/\s+/).filter(Boolean));
+		try {
+			await S.reset((page.dataset.reset || '').split(/\s+/).filter(Boolean));
+		} catch {
+			return toast(FAILED, 'error');
+		}
 		await loadAll();
 		toast('既定に戻しました', 'success');
 	}
@@ -594,8 +607,7 @@
 		const shortsBox = document.querySelector('.ytaq-feed-shorts');
 		S.watch('feedShorts', v => { shortsBox.checked = !!v; });
 		shortsBox.addEventListener('change', async () => {
-			await S.set('feedShorts', shortsBox.checked);
-			toast('保存しました', 'success');
+			await S.set('feedShorts', shortsBox.checked).then(() => toast('保存しました', 'success'), () => toast(FAILED, 'error'));
 		});
 	});
 
@@ -633,7 +645,11 @@
 			}
 			const incoming = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => S.exported(k)));
 			if (!confirm('今の設定・フォルダ・隠すコンテンツ・速度を、このファイルの中身に入れ替えます。')) return;
-			await YTaqStore.replace(incoming, backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
+			try {
+				await YTaqStore.replace(incoming, backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
+			} catch {
+				return toast('読み込めませんでした。設定は前のままです', 'error');
+			}
 			location.reload();
 		});
 	}
@@ -655,8 +671,8 @@
 		read();
 		YTaqStore.on(keys, read);
 		box.addEventListener('change', () => {
-			YTaqStore.set({ ytaq_sync_on: box.checked });
-			toast(box.checked ? '同期を始めます' : '同期を止めました', 'success');
+			const text = box.checked ? '同期を始めます' : '同期を止めました';
+			YTaqStore.set({ ytaq_sync_on: box.checked }).then(() => toast(text, 'success'), () => toast(FAILED, 'error'));
 		});
 	}
 

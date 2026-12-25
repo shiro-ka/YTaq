@@ -109,8 +109,16 @@
 		return mine;
 	}
 
+	function called(fn) {
+		return new Promise((ok, fail) => fn(v => {
+			const e = chrome.runtime.lastError;
+			if (e) fail(new Error(e.message));
+			else ok(v);
+		}));
+	}
+
 	function raw(keys) {
-		return new Promise(ok => area.get(keys, ok));
+		return called(done => area.get(keys, done));
 	}
 
 	async function apply(ops) {
@@ -126,14 +134,14 @@
 				v = o.value;
 			} else {
 				const theirs = o.setting && resolver ? resolver(o.setting, now[o.key]) : now[o.key];
-				v = merge3(o.base, o.mine, theirs);
+				v = o.keep ? merge3(o.base, theirs, o.mine) : merge3(o.base, o.mine, theirs);
 			}
 			now[o.key] = v;
 			if (v === undefined) { gone.add(o.key); delete put[o.key]; }
 			else { put[o.key] = v; gone.delete(o.key); }
 		}
-		if (Object.keys(put).length) await new Promise(ok => area.set(put, ok));
-		if (gone.size) await new Promise(ok => area.remove([...gone], ok));
+		if (Object.keys(put).length) await called(done => area.set(put, done));
+		if (gone.size) await called(done => area.remove([...gone], done));
 	}
 
 	function run(ops) {
@@ -143,6 +151,21 @@
 	}
 
 	async function send(ops) {
+		try {
+			await deliver(ops);
+		} catch (e) {
+			await undo([...new Set(ops.map(o => o.key))]);
+			throw e;
+		}
+	}
+
+	async function undo(keys) {
+		for (const k of keys) cache.delete(k);
+		const now = await raw(keys).catch(() => null);
+		if (now) emit(Object.fromEntries(keys.map(k => [k, { newValue: now[k] }])));
+	}
+
+	async function deliver(ops) {
 		if (BACKGROUND) return run(ops);
 		for (let i = 0; i < TRIES; i++) {
 			try {
@@ -240,8 +263,7 @@
 		one(key, fallback).then(cb);
 	}
 
-	chrome.storage.onChanged.addListener((changes, name) => {
-		if (name !== 'local') return;
+	function emit(changes) {
 		for (const [k, c] of Object.entries(changes)) {
 			if (!cache.has(k) && !loading.has(k)) continue;
 			cache.set(k, c.newValue);
@@ -263,6 +285,10 @@
 				console.warn('[YTaq] store', e);
 			}
 		}
+	}
+
+	chrome.storage.onChanged.addListener((changes, name) => {
+		if (name === 'local') emit(changes);
 	});
 
 	globalThis.YTaqStore = { get, one, set, remove, replace, edit, update, merge, merge3, write, resolveWith, all, on, watch, prime };

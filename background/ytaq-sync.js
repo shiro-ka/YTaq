@@ -5,6 +5,7 @@
 	const META = 'ytaq_sync_meta';
 	const STATUS = 'ytaq_sync_status';
 	const BASE = 'ytaq-sync-base';
+	const EARLIER = '@earlier';
 	const PIECE = 2000;
 	const PUSH_DELAY = 2000;
 
@@ -38,20 +39,60 @@
 
 	async function status(error) {
 		const first = Object.values(failed)[0];
-		await YTaqStore.set({ [STATUS]: { at: Date.now(), error: error || (first ? first.error : null), failed } });
+		await YTaqStore.set({ [STATUS]: { at: Date.now(), error: error || (first ? first.error : null), failed } }).catch(() => {});
 	}
 
 	async function saveMeta() {
 		await YTaqStore.set({ [META]: meta, [BASE]: base });
 	}
 
-	function lastSynced(key) {
-		if (!(key in base)) return undefined;
+	function parsed(json) {
+		if (json === undefined) return undefined;
 		try {
-			return JSON.parse(base[key]);
+			return JSON.parse(json);
 		} catch {
 			return undefined;
 		}
+	}
+
+	function synced(key, json) {
+		if (json === undefined) {
+			delete base[key];
+			delete base[key + EARLIER];
+			return;
+		}
+		if (base[key] !== json) {
+			if (base[key] === undefined) delete base[key + EARLIER];
+			else base[key + EARLIER] = base[key];
+		}
+		base[key] = json;
+	}
+
+	async function remoteJson(keys, heads) {
+		const want = [];
+		for (const key of keys) for (let i = 0; i < ((heads[key] || {}).n || 0); i++) want.push(key + '#' + i);
+		const parts = want.length ? await browser.storage.sync.get(want) : {};
+		const out = {};
+		for (const key of keys) {
+			const head = heads[key];
+			if (!head || head.gone) continue;
+			let json = '';
+			for (let i = 0; i < head.n; i++) json += parts[key + '#' + i] ?? '';
+			out[key] = json;
+		}
+		return out;
+	}
+
+	async function mixIn(key, json) {
+		const theirs = parsed(json);
+		if (theirs === undefined) return;
+		const mine = (await browser.storage.local.get(key))[key];
+		const from = JSON.stringify(mine) === base[key] ? base[key + EARLIER] : base[key];
+		if (from !== undefined) await YTaqStore.write([{ key, base: parsed(from), mine: theirs, keep: true }]);
+		synced(key, json);
+		meta[key] = Math.max(Date.now(), (meta[key] || 0) + 1);
+		dirty.add(key);
+		schedule();
 	}
 
 	function pieces(json) {
@@ -69,7 +110,13 @@
 	async function push(keys) {
 		const values = await browser.storage.local.get(keys);
 		const heads = await browser.storage.sync.get(keys);
+		const remote = await remoteJson(keys, heads);
 		for (const key of keys) {
+			if (base[key] !== undefined && remote[key] !== base[key] && parsed(remote[key]) !== undefined) {
+				if (heads[key].t > (meta[key] || 0)) await pull([key]);
+				else await mixIn(key, remote[key]);
+				continue;
+			}
 			const t = meta[key] || Date.now();
 			meta[key] = t;
 			const old = heads[key];
@@ -87,8 +134,7 @@
 			try {
 				await browser.storage.sync.set(write);
 				if (drop.length) await browser.storage.sync.remove(drop);
-				if (json === undefined) delete base[key];
-				else base[key] = json;
+				synced(key, json);
 				delete failed[key];
 			} catch (e) {
 				failed[key] = { error: message(e), up: true };
@@ -100,25 +146,22 @@
 
 	async function pull(keys) {
 		const heads = await browser.storage.sync.get(keys);
-		const want = [];
-		for (const key of keys) {
-			const head = heads[key];
-			if (!head || !(head.t > (meta[key] || 0))) continue;
-			for (let i = 0; i < head.n; i++) want.push(key + '#' + i);
-		}
-		const parts = want.length ? await browser.storage.sync.get(want) : {};
+		const remote = await remoteJson(keys, heads);
 		const ops = [];
 		const took = {};
 		for (const key of keys) {
 			const head = heads[key];
-			if (!head || !(head.t > (meta[key] || 0))) continue;
+			if (!head) continue;
+			if (!(head.t > (meta[key] || 0))) {
+				if (base[key] !== undefined && remote[key] !== undefined && remote[key] !== base[key]) await mixIn(key, remote[key]);
+				continue;
+			}
 			if (head.gone) {
 				applying.set(key, null);
 				ops.push({ key, remove: true });
-				delete base[key];
+				synced(key, undefined);
 			} else {
-				let json = '';
-				for (let i = 0; i < head.n; i++) json += parts[key + '#' + i] ?? '';
+				const json = remote[key];
 				let value;
 				try {
 					value = JSON.parse(json);
@@ -127,9 +170,9 @@
 					continue;
 				}
 				applying.set(key, json);
-				const was = lastSynced(key);
+				const was = parsed(base[key]);
 				ops.push(was === undefined ? { key, value } : { key, base: was, mine: value });
-				base[key] = json;
+				synced(key, json);
 			}
 			if (failed[key] && !failed[key].up) delete failed[key];
 			took[key] = head.t;
@@ -190,7 +233,7 @@
 				touched = true;
 			}
 			if (!touched) return;
-			saveMeta();
+			saveMeta().catch(() => {});
 			if (on) schedule();
 		} else if (on && area === 'sync') {
 			const keys = [...new Set(Object.keys(changes).map(k => k.split('#')[0]))].filter(syncable);
