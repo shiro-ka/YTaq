@@ -244,6 +244,7 @@
 	let allAt = 0;
 	let allNext = null;
 	let allMoreLoading = false;
+	let allFailed = false;
 
 	function find(node, test) {
 		if (!node || typeof node !== 'object') return undefined;
@@ -366,9 +367,13 @@
 			allVideos = merge([], entriesOf(json));
 			allNext = lastToken(json);
 			allAt = Date.now();
+			allFailed = false;
 			render();
 		} catch (e) {
 			YTaq.warn('feed: subscriptions', e.message);
+			if (current !== allRun) return;
+			allFailed = true;
+			render();
 		}
 	}
 
@@ -401,6 +406,26 @@
 		return true;
 	}
 
+	function failedNote(retry) {
+		const p = el('p', 'ytaq-feed-empty', '読み込めませんでした');
+		const b = el('button', 'ytaq-feed-retry', 'もう一度');
+		b.type = 'button';
+		b.addEventListener('click', retry);
+		p.append(b);
+		return p;
+	}
+
+	function folderEmpty(folder) {
+		if (!folder.channels.length) return 'チャンネルがまだ入っていません';
+		if (!feed || folder.channels.some(id => !feed.channels[id])) return '読み込み中…';
+		const ids = new Set(folder.channels);
+		const own = Object.values(feed.videos).filter(v => ids.has(v.channel));
+		if (own.some(v => !v.published)) return '読み込み中…';
+		if (own.length) return 'Shorts のほかに新着はありません';
+		if (folder.channels.every(id => feed.channels[id].failed)) return '新着を読み込めませんでした';
+		return '新着はありません';
+	}
+
 	function allColumn() {
 		const col = el('section', 'ytaq-feed-column');
 		col.dataset.folder = ALL_ID;
@@ -409,7 +434,13 @@
 		head.append(el('span', 'ytaq-feed-column-name', '登録チャンネル'), el('span', 'ytaq-feed-column-count', videos ? videos.length + ' 本' : ''));
 		const list = el('div', 'ytaq-feed-list');
 		if (videos && videos.length) list.append(...videos.map(e => item(e.id, e.v)));
-		else list.append(el('p', 'ytaq-feed-empty', videos ? '新着はありません' : '読み込み中…'));
+		else if (videos) list.append(el('p', 'ytaq-feed-empty', allVideos.length ? 'Shorts のほかに新着はありません' : '新着はありません'));
+		else if (allFailed) list.append(failedNote(() => {
+			allFailed = false;
+			render();
+			loadAll();
+		}));
+		else list.append(el('p', 'ytaq-feed-empty', '読み込み中…'));
 		list.addEventListener('scroll', () => {
 			if (list.scrollTop + list.clientHeight >= list.scrollHeight - 400) loadMoreAll();
 		});
@@ -440,7 +471,7 @@
 			if (list.scrollTop + list.clientHeight >= list.scrollHeight - 200) more();
 		});
 		if (videos.length) list.append(...videos.slice(0, shown[folder.id]).map(id => item(id, feed.videos[id])));
-		else list.append(el('p', 'ytaq-feed-empty', folder.channels.length ? '読み込み中…' : 'チャンネルがまだ入っていません'));
+		else list.append(el('p', 'ytaq-feed-empty', folderEmpty(folder)));
 		col.append(head, list);
 		return col;
 	}

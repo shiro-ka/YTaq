@@ -161,7 +161,7 @@
 			console.warn('[YTaq feed] rss', channelId, e.message);
 			ctx.rssFailed = true;
 			addUndated(feed, channelId, await readTabs(channelId, ctx.tabs));
-			feed.channels[channelId] = { fetchedAt: Date.now(), newest: prev && prev.newest || 0 };
+			feed.channels[channelId] = { fetchedAt: Date.now(), newest: prev && prev.newest || 0, failed: true };
 			return;
 		}
 		const oldest = entries.length ? Math.min(...entries.map(e => e.published)) : 0;

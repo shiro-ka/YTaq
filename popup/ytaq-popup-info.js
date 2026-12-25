@@ -175,6 +175,16 @@
 		if (folderBtn) parts.channelRow.append(folderBtn.el);
 		parts.channelRow.append(actions);
 
+		const status = el('span', 'ytaq-popup-status');
+		status.setAttribute('role', 'status');
+		parts.channelRow.append(status);
+		let statusTimer = 0;
+		function tell(text) {
+			status.textContent = text;
+			clearTimeout(statusTimer);
+			statusTimer = setTimeout(() => { status.textContent = ''; }, 5000);
+		}
+
 		function renderRating() {
 			const s = next ? next.likeStatus : 'INDIFFERENT';
 			if (likeBtn) {
@@ -214,6 +224,7 @@
 				}
 			} catch (e) {
 				YTaq.report('rate', e.message);
+				tell('評価を変えられませんでした');
 			}
 			renderRating();
 		}
@@ -228,6 +239,7 @@
 				next.subscribed = !next.subscribed;
 			} catch (e) {
 				YTaq.report('subscribe', e.message);
+				tell(next.subscribed ? '登録を解除できませんでした' : 'チャンネル登録できませんでした');
 			}
 			subBtn.disabled = false;
 			renderSubscribe();
@@ -238,6 +250,7 @@
 			try {
 				const json = await IT().call('playlist/get_add_to_playlist', { videoIds: [videoId] });
 				const lists = find(json, o => o.playlistAddToOptionRenderer, []).map(o => o.playlistAddToOptionRenderer);
+				if (!lists.length) return menu.replaceChildren(el('span', 'ytaq-popup-note', '再生リストがありません'));
 				menu.replaceChildren(...lists.map(r => {
 					const row = el('label', 'ytaq-popup-save-row');
 					const cb = el('input');
@@ -253,6 +266,7 @@
 							cb.checked = !cb.checked;
 							row.title = e.message;
 							YTaq.report('save', e.message);
+							tell(cb.checked ? '再生リストから外せませんでした' : '再生リストに保存できませんでした');
 						}
 					});
 					const title = r.title ? (r.title.simpleText || (r.title.runs || []).map(x => x.text).join('')) : r.playlistId;

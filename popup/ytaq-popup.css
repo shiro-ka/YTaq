@@ -357,6 +357,18 @@
 	min-width: 0;
 }
 
+.ytaq-popup-status {
+	order: 1;
+	flex-basis: 100%;
+	color: var(--ytaq-color-text-note);
+	font-size: var(--ytaq-fs-12);
+}
+
+.ytaq-popup-status:empty {
+	flex-basis: 0;
+	margin-left: calc(-1 * var(--ytaq-space-2));
+}
+
 .ytaq-popup-pending {
 	visibility: hidden;
 }

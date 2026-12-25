@@ -161,6 +161,23 @@ html.ytaq-feed-on .ytaq-feed-root {
   font-size: var(--ytaq-fs-14);
 }
 
+.ytaq-feed-retry {
+  margin-left: var(--ytaq-space-2);
+  height: var(--ytaq-size-button);
+  padding: 0 var(--ytaq-space-3);
+  border: 0;
+  border-radius: var(--ytaq-radius-small);
+  background: var(--ytaq-color-hover);
+  color: var(--ytaq-color-text);
+  font: var(--ytaq-fs-14) Roboto, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.ytaq-feed-retry:focus-visible {
+  outline: 2px solid var(--ytaq-color-accent);
+  outline-offset: 2px;
+}
+
 .ytaq-feed-toggle {
   position: fixed;
   right: var(--ytaq-space-4);
