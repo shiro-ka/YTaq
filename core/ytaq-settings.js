@@ -103,18 +103,27 @@
 		return YTaqStore.set({ [entry(name).key]: value });
 	}
 
+	function merge(name, base, mine) {
+		if (JSON.stringify(base) === JSON.stringify(mine)) return Promise.resolve();
+		return YTaqStore.merge(entry(name).key, base, mine, name);
+	}
+
+	async function update(name, fn) {
+		const base = await get(name);
+		const mine = copy(base);
+		const next = fn(mine);
+		await merge(name, base, next === undefined ? mine : next);
+	}
+
 	async function reset(paths) {
 		for (const path of paths) {
 			const [name, key] = path.split('.');
-			if (!key) {
-				await set(name, defaults(name));
-				continue;
-			}
-			const value = await get(name);
-			value[key] = defaults(name)[key];
-			await set(name, value);
+			if (!key) await update(name, () => defaults(name));
+			else await update(name, v => { v[key] = defaults(name)[key]; });
 		}
 	}
+
+	YTaqStore.resolveWith(resolve);
 
 	function onChange(name, cb) {
 		const key = entry(name).key;
@@ -151,5 +160,5 @@
 		return entry(name).key;
 	}
 
-	globalThis.YTaqSettings = Object.freeze({ key, defaults, resolve, get, set, reset, onChange, watch, rootClass, exported, synced });
+	globalThis.YTaqSettings = Object.freeze({ key, defaults, resolve, get, set, merge, update, reset, onChange, watch, rootClass, exported, synced });
 })();

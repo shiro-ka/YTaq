@@ -666,8 +666,7 @@
 			}
 			const incoming = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => S.exported(k)));
 			if (!confirm('今の設定・フォルダ・隠すコンテンツ・速度を、このファイルの中身に入れ替えます。')) return;
-			await YTaqStore.remove(backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
-			await YTaqStore.set(incoming);
+			await YTaqStore.replace(incoming, backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
 			location.reload();
 		});
 	}
