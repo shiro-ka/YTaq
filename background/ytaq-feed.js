@@ -8,6 +8,7 @@
 	const RSS_SIZE = 15;
 	const KEEP_PER_CHANNEL = 200;
 	const DETAILS_PER_RUN = 60;
+	const RECHECK_MS = 30 * 60 * 1000;
 	const SHORTS_MAX_SECONDS = 180;
 	const INTERVAL_MS = 30 * 60 * 1000;
 	const MIN_GAP_MS = 2 * 60 * 1000;
@@ -123,6 +124,8 @@
 		const start = mf.liveBroadcastDetails && mf.liveBroadcastDetails.startTimestamp;
 		const offer = json.playabilityStatus && json.playabilityStatus.errorScreen && json.playabilityStatus.errorScreen.playerLegacyDesktopYpcOfferRenderer;
 		return {
+			checkedAt: Date.now(),
+			unsettled: !json.videoDetails || upcoming || !!(mf.liveBroadcastDetails && mf.liveBroadcastDetails.isLiveNow),
 			members: !!(offer && offer.offerId === 'sponsors_only_video'),
 			seconds,
 			live,
@@ -177,8 +180,14 @@
 		feed.channels[channelId] = { fetchedAt: Date.now(), newest };
 	}
 
+	function needsDetail(d) {
+		if (!d || !('members' in d)) return true;
+		const unsettled = 'unsettled' in d ? d.unsettled : d.upcoming || d.liveNow;
+		return !!unsettled && Date.now() - (d.checkedAt || 0) > RECHECK_MS;
+	}
+
 	async function fillDetails(feed) {
-		const todo = Object.keys(feed.videos).filter(id => !feed.videos[id].detail || !('members' in feed.videos[id].detail)).slice(0, DETAILS_PER_RUN);
+		const todo = Object.keys(feed.videos).filter(id => needsDetail(feed.videos[id].detail)).slice(0, DETAILS_PER_RUN);
 		for (const id of todo) {
 			try {
 				const d = await details(id);
