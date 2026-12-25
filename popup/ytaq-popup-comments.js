@@ -89,15 +89,14 @@
 		let started = false;
 		let want = { commentReplies: false, commentWrite: false };
 
-		function muted(p) {
-			const a = p.author || {};
-			return !!window.YTaqMute && window.YTaqMute.isChannelMuted({ id: a.channelId, handle: handleOf(a.displayName) });
+		const texts = new WeakMap();
+
+		function muted(row) {
+			return !!window.YTaqMute && window.YTaqMute.commentMuted({ id: row.dataset.channel || null, handle: row.dataset.handle || null }, texts.get(row));
 		}
 
 		function refilter() {
-			for (const row of list.querySelectorAll('.ytaq-popup-comment')) {
-				row.hidden = !!window.YTaqMute && window.YTaqMute.isChannelMuted({ id: row.dataset.channel, handle: row.dataset.handle || null });
-			}
+			for (const row of list.querySelectorAll('.ytaq-popup-comment')) row.hidden = muted(row);
 		}
 
 		function row(p) {
@@ -128,7 +127,8 @@
 			r.append(meta, textWithTimes(props.content || {}, seek));
 			const likes = String((p.toolbar && p.toolbar.likeCountNotliked) || '').trim();
 			if (/[1-9]/.test(likes)) r.append(el('div', 'ytaq-popup-comment-likes', '高評価 ' + likes));
-			r.hidden = muted(p);
+			texts.set(r, (props.content && props.content.content) || '');
+			r.hidden = muted(r);
 			return r;
 		}
 

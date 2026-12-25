@@ -58,7 +58,7 @@
 		return isChannelMuted(c) ? removeChannel(c) : addChannel(c);
 	}
 
-	window.YTaqMute = { isChannelMuted, addChannel, removeChannel, toggleChannel, ownerOfVideo };
+	window.YTaqMute = { isChannelMuted, commentMuted: M.commentDataMuted, addChannel, removeChannel, toggleChannel, ownerOfVideo };
 
 	const MENU_ROW = 'ytaq-mute-row';
 	const MENU_MARGIN = 8;

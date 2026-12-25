@@ -24,6 +24,7 @@
 		channelMuted,
 		videoMuted,
 		commentMuted,
+		commentDataMuted,
 		sameChannel,
 		isChannelMuted,
 		configure,
@@ -119,12 +120,23 @@
 		return channelMuted(el.querySelectorAll(CHANNEL_LINKS), id);
 	}
 
+	function commentTextMuted(text) {
+		return M.rules.commentWords && wordMuted(text);
+	}
+
 	function commentMuted(el) {
 		const author = el.querySelector('#author-text');
 		if (author && channelMuted([author])) return true;
-		if (!M.rules.commentWords) return false;
 		const content = el.querySelector('#content-text');
-		return wordMuted(content && content.textContent);
+		return commentTextMuted(content && content.textContent);
+	}
+
+	function commentDataMuted(c, text) {
+		const rules = M.rules;
+		const handle = c.handle && c.handle.toLowerCase();
+		if (c.id && rules.ids.has(c.id)) return true;
+		if (handle && (rules.handles.has(handle) || rules.ids.has(M.handleIds['/' + handle]))) return true;
+		return commentTextMuted(text);
 	}
 
 	function sameChannel(a, b) {
