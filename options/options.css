@@ -146,4 +146,4 @@
   .ytaq-yt-home { height: calc(188px + (100cqw - 48px) * 9 / 32); }
   .ytaq-yt-search.ytaq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.ytaq-channel-row label { overflow-wrap: anywhere; }
+.ytaq-channel-row label { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
