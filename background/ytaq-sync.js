@@ -81,25 +81,28 @@
 			for (let i = 0; i < head.n; i++) want.push(key + '#' + i);
 		}
 		const parts = want.length ? await browser.storage.sync.get(want) : {};
+		const put = {};
+		const gone = [];
+		const took = {};
 		for (const key of keys) {
 			const head = heads[key];
 			if (!head || !(head.t > (meta[key] || 0))) continue;
 			if (head.gone) {
-				applying.set(key, null);
-				await browser.storage.local.remove(key);
+				gone.push(key);
 			} else {
 				let json = '';
-				for (let i = 0; i < head.n; i++) {
-					const p = parts[key + '#' + i];
-					if (typeof p !== 'string') return;
-					json += p;
-				}
-				const value = JSON.parse(json);
+				for (let i = 0; i < head.n; i++) json += parts[key + '#' + i] ?? '';
+				let value;
+				try { value = JSON.parse(json); } catch { continue; }
 				applying.set(key, json);
-				await browser.storage.local.set({ [key]: value });
+				put[key] = value;
 			}
-			meta[key] = head.t;
+			took[key] = head.t;
 		}
+		for (const key of gone) applying.set(key, null);
+		if (Object.keys(put).length) await browser.storage.local.set(put);
+		if (gone.length) await browser.storage.local.remove(gone);
+		Object.assign(meta, took);
 		await saveMeta();
 		await status();
 	}
@@ -145,11 +148,10 @@
 			let touched = false;
 			for (const [key, change] of Object.entries(changes)) {
 				if (!syncable(key)) continue;
-				if (applying.has(key)) {
-					const json = applying.get(key);
-					applying.delete(key);
-					if (json === ('newValue' in change ? JSON.stringify(change.newValue) : null)) continue;
-				}
+				const json = 'newValue' in change ? JSON.stringify(change.newValue) : null;
+				const pulled = applying.get(key);
+				applying.delete(key);
+				if (json === pulled || json === ('oldValue' in change ? JSON.stringify(change.oldValue) : null)) continue;
 				meta[key] = Date.now();
 				if (on) dirty.add(key);
 				touched = true;

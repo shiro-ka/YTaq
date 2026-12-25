@@ -39,10 +39,11 @@
 		const got = await read(keys);
 		const before = Object.fromEntries(keys.map(k => [k, JSON.stringify(got[k])]));
 		const names = got[NAMES_KEY] || {};
+		let named = false;
 
 		const folders = got[FOLDERS_KEY];
 		if (folders && folders.channels && Object.keys(folders.channels).length) {
-			for (const [id, c] of Object.entries(folders.channels)) if (c && c.name) fill(names, id, c.name);
+			for (const [id, c] of Object.entries(folders.channels)) if (c && c.name) named = fill(names, id, c.name) || named;
 			folders.channels = {};
 		}
 
@@ -50,7 +51,7 @@
 		if (rates) {
 			for (const [id, r] of Object.entries(rates)) {
 				if (r && 'name' in r) {
-					if (r.name) fill(names, id, r.name);
+					if (r.name) named = fill(names, id, r.name) || named;
 					rates[id] = { rate: r.rate };
 				}
 			}
@@ -61,7 +62,7 @@
 			const handleIds = got[HANDLES_KEY] || {};
 			mute.channels = mute.channels.map(c => {
 				const id = c.id || (c.handle && handleIds['/' + c.handle.toLowerCase()]) || null;
-				if (id && (c.name || c.handle)) fill(names, id, c.name, c.handle);
+				if (id && (c.name || c.handle)) named = fill(names, id, c.name, c.handle) || named;
 				const out = {};
 				if (id) out.id = id;
 				if (c.handle) out.handle = c.handle;
@@ -69,9 +70,7 @@
 			});
 		}
 
-		const used = referenced(got);
-		for (const id of Object.keys(names)) if (!used.has(id)) delete names[id];
-		got[NAMES_KEY] = names;
+		if (named) got[NAMES_KEY] = names;
 
 		const changed = {};
 		for (const k of [RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY]) {

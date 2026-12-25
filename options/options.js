@@ -372,11 +372,68 @@
 			if (skip.has(n)) continue;
 			const json = JSON.stringify(value);
 			if (saved[n] === json) continue;
+			const next = merge3(saved[n] === undefined ? undefined : JSON.parse(saved[n]), value, await S.get(n));
 			saved[n] = json;
-			await S.set(n, value);
+			await S.set(n, next);
 			changed = true;
 		}
 		if (changed) toast('保存しました', 'success');
+		await refresh();
+	}
+
+	function plainObject(v) {
+		return !!v && typeof v === 'object' && !Array.isArray(v);
+	}
+
+	function same(a, b) {
+		return JSON.stringify(a) === JSON.stringify(b);
+	}
+
+	function itemId(v) {
+		return JSON.stringify(plainObject(v) && v.id ? v.id : v);
+	}
+
+	function merge3(base, mine, theirs) {
+		if (same(base, mine)) return theirs;
+		if (same(base, theirs) || same(mine, theirs)) return mine;
+		if (Array.isArray(base) && Array.isArray(mine) && Array.isArray(theirs)) {
+			const had = new Set(base.map(itemId));
+			const kept = new Set(mine.map(itemId));
+			const there = new Set(theirs.map(itemId));
+			return [...theirs.filter(v => !had.has(itemId(v)) || kept.has(itemId(v))), ...mine.filter(v => !had.has(itemId(v)) && !there.has(itemId(v)))];
+		}
+		if (plainObject(base) && plainObject(mine) && plainObject(theirs)) {
+			const out = { ...theirs };
+			for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
+				const v = merge3(base[k], mine[k], theirs[k]);
+				if (v === undefined) delete out[k];
+				else out[k] = v;
+			}
+			return out;
+		}
+		return mine;
+	}
+
+	function typing() {
+		const a = document.activeElement;
+		return !!a && !!a.closest('.ytaq-page') && a.matches('input:not([type=checkbox]):not([type=radio]), textarea');
+	}
+
+	async function refresh() {
+		if (!loaded || typing()) return;
+		const values = {};
+		const stale = new Set();
+		for (const n of Object.keys(saved)) {
+			values[n] = await S.get(n);
+			const json = JSON.stringify(values[n]);
+			if (json !== saved[n]) stale.add(n);
+			saved[n] = json;
+		}
+		if (!stale.size) return;
+		for (const [path, e] of fields()) if (stale.has(path[0])) write(e, dig(values, path));
+		for (const def of Object.values(SECTIONS)) if (def.names.some(n => stale.has(n))) def.render(values);
+		syncNeeds();
+		updatePreviews();
 	}
 
 	let saveTimer = 0;
@@ -542,23 +599,8 @@
 			animate(watch, () => { watch.dataset.state = b.dataset.state; });
 		});
 
-		YTaqStore.on(Object.values(SECTIONS).flatMap(def => def.names.map(S.key)), async () => {
-			for (const def of Object.values(SECTIONS)) {
-				let outside = false;
-				for (const n of def.names) {
-					const value = await S.get(n);
-					if (JSON.stringify(value) !== saved[n]) outside = true;
-				}
-				if (!outside || document.activeElement && document.activeElement.closest('.ytaq-page') && document.activeElement.matches('input, textarea')) continue;
-				const values = {};
-				for (const n of def.names) {
-					values[n] = await S.get(n);
-					saved[n] = JSON.stringify(values[n]);
-				}
-				def.render(values);
-				updatePreviews();
-			}
-		});
+		YTaqStore.on(Object.keys(saved).map(S.key), refresh);
+		document.addEventListener('focusout', () => setTimeout(refresh));
 
 		YTaqFolders.watch(data => {
 			lastFolders = data;
@@ -614,8 +656,7 @@
 			}
 			const incoming = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => S.exported(k)));
 			if (!confirm('今の設定・フォルダ・ミュート・速度を、このファイルの中身に入れ替えます。')) return;
-			const all = await YTaqStore.all();
-			await YTaqStore.remove(backupKeys(all));
+			await YTaqStore.remove(backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
 			await YTaqStore.set(incoming);
 			location.reload();
 		});
