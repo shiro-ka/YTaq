@@ -27,6 +27,7 @@
 		const iframe = document.createElement('iframe');
 		iframe.className = 'ytaq-popup-iframe';
 		iframe.src = embedUrl(videoId, start);
+		iframe.title = '動画プレーヤー';
 		iframe.allow = 'fullscreen';
 		iframe.allowFullscreen = true;
 		iframe.setAttribute('frameborder', '0');

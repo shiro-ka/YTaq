@@ -194,6 +194,12 @@
 			return YTaqStore.one(key, fallback);
 		},
 
+		expands(button, panel) {
+			const sync = () => button.setAttribute('aria-expanded', String(!panel.hidden));
+			sync();
+			new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+		},
+
 		onStorageChange(key, cb) {
 			return YTaqStore.on(key, v => safe(cb, v[key]));
 		}

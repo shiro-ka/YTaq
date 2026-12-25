@@ -12,6 +12,7 @@
 	const SEEK_SECONDS = 5;
 	let historyStop = null;
 	let closers = [];
+	let opener = null;
 
 	function hideVideoPopup() {
 		for (const f of closers) f();
@@ -21,7 +22,11 @@
 			historyStop = null;
 		}
 		const popup = document.querySelector('.ytaq-popup');
-		if (popup) popup.remove();
+		if (!popup) return;
+		const back = popup.contains(document.activeElement) && opener && opener.isConnected ? opener : null;
+		popup.remove();
+		opener = null;
+		if (back) back.focus({ preventScroll: true });
 	}
 
 	function el(tag, className) {
@@ -77,6 +82,9 @@
 		window.addEventListener('popstate', hideVideoPopup);
 		onClose(() => window.removeEventListener('popstate', hideVideoPopup));
 		const popup = el('div', 'ytaq-popup');
+		popup.setAttribute('role', 'dialog');
+		popup.setAttribute('aria-label', videoTitle || '動画');
+		opener = document.activeElement;
 		const content = el('div', 'ytaq-popup-content');
 		if (isShorts) content.classList.add('ytaq-popup-shorts');
 
@@ -128,6 +136,7 @@
 		let comments = null;
 		if (!isShorts && window.YTaqPopupComments) {
 			const commentBtn = iconButton('button', 'ytaq-popup-comment-btn', 'chat', 'コメント');
+			commentBtn.setAttribute('aria-expanded', 'false');
 			const placeComments = () => {
 				const video = content.querySelector('.ytaq-popup-iframe-container');
 				if (video) content.classList.toggle('ytaq-popup-comments-over', innerWidth - 64 - video.offsetWidth < parseFloat(getComputedStyle(content).getPropertyValue('--popup-side-min')));
@@ -140,6 +149,7 @@
 				placeComments();
 				const open = content.classList.toggle('ytaq-popup-with-comments');
 				commentBtn.classList.toggle('ytaq-popup-comment-btn-on', open);
+				commentBtn.setAttribute('aria-expanded', String(open));
 				if (open) comments.start();
 			});
 			addEventListener('resize', placeComments);
@@ -277,6 +287,7 @@
 		onClose(() => window.removeEventListener('blur', takeKeys));
 
 		document.body.appendChild(popup);
+		popup.focus({ preventScroll: true });
 	}
 
 	window.YTaqPopup = { showVideoPopup, hideVideoPopup };

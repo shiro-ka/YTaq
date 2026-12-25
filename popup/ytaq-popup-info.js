@@ -141,6 +141,7 @@
 				if (opening && onOpen) onOpen(menu);
 			});
 			wrap.append(btn, menu);
+			YTaq.expands(btn, menu);
 			const d = { wrap, btn, menu };
 			drops.push(d);
 			return d;
@@ -178,11 +179,13 @@
 			const s = next ? next.likeStatus : 'INDIFFERENT';
 			if (likeBtn) {
 				likeBtn.classList.toggle('ytaq-popup-on', s === 'LIKE');
+				likeBtn.setAttribute('aria-pressed', String(s === 'LIKE'));
 				const count = want('likeCount') && next && next.likeCount ? (s === 'LIKE' ? next.likeCount.on : next.likeCount.off) : '';
 				setIcon(likeBtn, s === 'LIKE' ? 'thumb_up_fill' : 'thumb_up', s === 'LIKE' ? '高評価を取り消す' : '高評価', count);
 			}
 			if (dislikeBtn) {
 				dislikeBtn.classList.toggle('ytaq-popup-on', s === 'DISLIKE');
+				dislikeBtn.setAttribute('aria-pressed', String(s === 'DISLIKE'));
 				setIcon(dislikeBtn, s === 'DISLIKE' ? 'thumb_down_fill' : 'thumb_down', s === 'DISLIKE' ? '低評価を取り消す' : '低評価');
 			}
 		}
@@ -190,6 +193,7 @@
 		function renderSubscribe() {
 			if (!subBtn || !next) return;
 			subBtn.classList.toggle('ytaq-popup-on', next.subscribed);
+			subBtn.setAttribute('aria-pressed', String(next.subscribed));
 			subBtn.textContent = next.subscribed ? '登録済み' : 'チャンネル登録';
 		}
 

@@ -13,6 +13,9 @@
 	descButton.title = '概要';
 	descButton.setAttribute('aria-label', '概要');
 	descButton.append(YTaqIcons.create('notes'));
+	descButton.setAttribute('aria-expanded', 'false');
+	new MutationObserver(() => descButton.setAttribute('aria-expanded', String(document.documentElement.classList.contains(DESC_CLASS))))
+		.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 	descButton.addEventListener('click', () => {
 		const open = document.documentElement.classList.toggle(DESC_CLASS);
 		if (!open) return;

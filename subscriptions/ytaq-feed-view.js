@@ -234,6 +234,7 @@
 			panel.hidden = !open;
 		});
 		wrap.append(toggle, panel);
+		YTaq.expands(toggle, panel);
 		return wrap;
 	}
 

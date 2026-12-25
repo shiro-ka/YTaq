@@ -167,9 +167,13 @@
 				const b = el('button', 'ytaq-popup-comments-sort-btn', s.title);
 				b.type = 'button';
 				b.classList.toggle('ytaq-popup-comments-sort-on', s.selected || (i === 0 && !sorts.some(x => x.selected)));
+				b.setAttribute('aria-pressed', String(b.classList.contains('ytaq-popup-comments-sort-on')));
 				b.addEventListener('click', () => {
 					if (b.classList.contains('ytaq-popup-comments-sort-on')) return;
-					for (const x of sortBox.children) x.classList.toggle('ytaq-popup-comments-sort-on', x === b);
+					for (const x of sortBox.children) {
+						x.classList.toggle('ytaq-popup-comments-sort-on', x === b);
+						x.setAttribute('aria-pressed', String(x === b));
+					}
 					list.replaceChildren();
 					next = null;
 					order++;
