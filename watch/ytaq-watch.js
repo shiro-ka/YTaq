@@ -12,7 +12,7 @@
 	let loaded = false;
 
 	const BOOT_CLASS = 'ytaq-watch-boot';
-	const BOOT_MAX_MS = 6000;
+	const BOOT_MAX_MS = 3000;
 	let booted = false;
 	let bootOff = null;
 	let bootLimit = 0;
@@ -39,6 +39,7 @@
 
 	function bootCheck() {
 		const page = flexy();
+		if (page && page.hasAttribute('player-unavailable')) return bootEnd();
 		if (!page || !page.hasAttribute('theater')) return;
 		if (!document.querySelector('ytd-masthead ytd-topbar-logo-renderer')) return;
 		if (!document.querySelector('ytd-watch-metadata #title-row') || !document.querySelector('ytd-watch-metadata #top-row')) return;
