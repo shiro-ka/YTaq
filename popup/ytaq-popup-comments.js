@@ -85,6 +85,7 @@
 
 		let next = null;
 		let loading = false;
+		let order = 0;
 		let started = false;
 		let want = { commentReplies: false, commentWrite: false };
 
@@ -171,6 +172,8 @@
 					for (const x of sortBox.children) x.classList.toggle('ytaq-popup-comments-sort-on', x === b);
 					list.replaceChildren();
 					next = null;
+					order++;
+					loading = false;
 					note('読み込み中…');
 					load(s.token);
 				});
@@ -218,8 +221,10 @@
 		async function load(token) {
 			if (loading) return;
 			loading = true;
+			const mine = order;
 			try {
 				const page = parsePage(await IT().call('next', { continuation: token }));
+				if (mine !== order) return;
 				const n = list.querySelector('.ytaq-popup-comments-note');
 				if (n) n.remove();
 				list.append(...page.comments.map(thread));
@@ -228,10 +233,11 @@
 				renderWrite(page.createParams);
 				if (!list.querySelector('.ytaq-popup-comment')) note('コメントはありません');
 			} catch (e) {
+				if (mine !== order) return;
 				YTaq.warn('popup comments', e.message);
 				note('コメントを読み込めませんでした');
 			} finally {
-				loading = false;
+				if (mine === order) loading = false;
 			}
 		}
 
