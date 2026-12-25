@@ -16,6 +16,8 @@
 		}
 	}
 
+	for (const old of document.querySelectorAll('.ytaq-rate-controls')) old.remove();
+
 	function video() {
 		return document.querySelector('video');
 	}

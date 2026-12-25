@@ -38,7 +38,7 @@
 		const m = /^\/(.+)\/([a-z]*)$/.exec(w);
 		if (m) {
 			try {
-				const re = new RegExp(m[1], m[2].includes('i') ? m[2] : m[2] + 'i');
+				const re = new RegExp(m[1], [...new Set(m[2].replace(/[gy]/g, '') + 'i')].join(''));
 				return text => re.test(text);
 			} catch {
 				return null;

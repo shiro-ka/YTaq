@@ -1,6 +1,8 @@
 (function () {
 	'use strict';
 
+	for (const old of document.querySelectorAll('.ytaq-folder')) old.remove();
+
 	const YTaq = window.YTaq;
 	const Folders = window.YTaqFolders;
 

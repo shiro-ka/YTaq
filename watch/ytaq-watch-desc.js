@@ -5,6 +5,8 @@
 	const { DESC_CLASS } = W;
 	const DESC_GAP = 4;
 
+	for (const old of document.querySelectorAll('.ytaq-watch-desc-btn, .ytaq-watch-chat-btn')) old.remove();
+
 	const descButton = document.createElement('button');
 	descButton.type = 'button';
 	descButton.className = 'ytaq-watch-desc-btn';
