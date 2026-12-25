@@ -199,12 +199,24 @@
 		};
 		const del = el('button', 'ytaq-feed-menu-item', '削除');
 		del.type = 'button';
+		const disarm = () => {
+			del.classList.remove('ytaq-feed-menu-confirm');
+			del.textContent = '削除';
+			document.removeEventListener('pointerdown', away, true);
+			document.removeEventListener('keydown', away, true);
+		};
+		const away = e => {
+			if (e.type === 'keydown' ? e.key === 'Escape' : !del.contains(e.target)) disarm();
+		};
 		del.addEventListener('click', () => {
 			if (!del.classList.contains('ytaq-feed-menu-confirm')) {
 				del.classList.add('ytaq-feed-menu-confirm');
 				del.textContent = '本当に削除';
+				document.addEventListener('pointerdown', away, true);
+				document.addEventListener('keydown', away, true);
 				return;
 			}
+			disarm();
 			closeMenus();
 			Folders.deleteFolder(folder.id);
 		});

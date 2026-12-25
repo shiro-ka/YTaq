@@ -715,10 +715,24 @@
 		up.disabled = index === 0;
 		const down = button('下へ', 'button button-outline', () => YTaqFolders.moveFolder(folder.id, 1));
 		down.disabled = index === data.folders.length - 1;
+		const disarm = () => {
+			delete del.dataset.confirm;
+			del.textContent = '削除';
+			document.removeEventListener('pointerdown', away, true);
+			document.removeEventListener('keydown', away, true);
+		};
+		const away = e => {
+			if (e.type === 'keydown' ? e.key === 'Escape' : !del.contains(e.target)) disarm();
+		};
 		const del = button('削除', 'button button-outline error', () => {
-			if (del.dataset.confirm) return YTaqFolders.deleteFolder(folder.id);
+			if (del.dataset.confirm) {
+				disarm();
+				return YTaqFolders.deleteFolder(folder.id);
+			}
 			del.dataset.confirm = '1';
 			del.textContent = '本当に削除';
+			document.addEventListener('pointerdown', away, true);
+			document.addEventListener('keydown', away, true);
 		});
 		row.append(name, up, down, del);
 		card.append(row);
