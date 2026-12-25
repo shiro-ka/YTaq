@@ -107,14 +107,19 @@
 	M.schedule = schedule;
 	M.recheckPending = recheckPending;
 	M.judge = judge;
+	M.PENDING_ATTR = PENDING_ATTR;
+	M.settled = false;
 
 	YTaqStore.prime([M.OWNERS_KEY, M.MEMBERS_KEY, 'ytaq_channel_handles']);
 	YTaqSettings.watch('mute', M.configure);
 	YTaqSettings.watch('hideWatched', M.configureWatched);
 	YTaqSettings.watch('membersOnly', M.configureMembers);
-	M.loadJoined();
-	M.loadOwners();
-	YTaq.getStorage('ytaq_channel_handles', {}).then(M.setHandles);
+	Promise.all([
+		...['mute', 'hideWatched', 'membersOnly'].map(name => YTaqSettings.get(name)),
+		M.loadJoined(),
+		M.loadOwners(),
+		YTaq.getStorage('ytaq_channel_handles', {}).then(M.setHandles)
+	]).then(() => { M.settled = true; });
 	YTaq.onStorageChange('ytaq_channel_handles', M.setHandles);
 
 	YTaq.ready(() => {

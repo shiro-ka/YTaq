@@ -110,7 +110,8 @@
         "mute/ytaq-mute-members.js",
         "mute/ytaq-mute-buttons.js",
         "mute/ytaq-mute.js",
-        "loading/ytaq-spinner.js"
+        "loading/ytaq-spinner.js",
+        "loading/ytaq-loading.js"
       ],
       "css": [
         "ytaq-palette.css",
@@ -128,7 +129,8 @@
         "folder/ytaq-folder.css",
         "rate/ytaq-rate-manager.css",
         "mute/ytaq-mute.css",
-        "loading/ytaq-spinner.css"
+        "loading/ytaq-spinner.css",
+        "loading/ytaq-loading.css"
       ],
       "all_frames": false,
       "run_at": "document_start"
