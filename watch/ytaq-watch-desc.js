@@ -57,6 +57,8 @@
 	});
 
 	function placeDescButton() {
+		const page = W.flexy();
+		chatButton.setAttribute('aria-expanded', String(!!page && page.hasAttribute('live-chat-present-and-expanded')));
 		const actions = document.querySelector('ytd-watch-metadata #actions');
 		if (actions && descButton.parentElement !== actions) actions.prepend(descButton, chatButton);
 	}
