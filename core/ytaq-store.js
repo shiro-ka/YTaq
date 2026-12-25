@@ -216,6 +216,11 @@
 		return send([{ key, base, mine, setting }]);
 	}
 
+	function write(ops) {
+		for (const o of ops) if (o.remove || 'value' in o) remember(o.key, o.remove ? undefined : o.value);
+		return send(ops);
+	}
+
 	function resolveWith(fn) {
 		resolver = fn;
 	}
@@ -260,5 +265,5 @@
 		}
 	});
 
-	globalThis.YTaqStore = { get, one, set, remove, replace, edit, update, merge, merge3, resolveWith, all, on, watch, prime };
+	globalThis.YTaqStore = { get, one, set, remove, replace, edit, update, merge, merge3, write, resolveWith, all, on, watch, prime };
 })();

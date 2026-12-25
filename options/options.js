@@ -377,46 +377,13 @@
 			if (skip.has(n)) continue;
 			const json = JSON.stringify(value);
 			if (saved[n] === json) continue;
-			const next = merge3(saved[n] === undefined ? undefined : JSON.parse(saved[n]), value, await S.get(n));
+			const base = saved[n] === undefined ? undefined : JSON.parse(saved[n]);
 			saved[n] = json;
-			await S.set(n, next);
+			await S.merge(n, base, value);
 			changed = true;
 		}
 		if (changed) toast('保存しました', 'success');
 		await refresh();
-	}
-
-	function plainObject(v) {
-		return !!v && typeof v === 'object' && !Array.isArray(v);
-	}
-
-	function same(a, b) {
-		return JSON.stringify(a) === JSON.stringify(b);
-	}
-
-	function itemId(v) {
-		return JSON.stringify(plainObject(v) && v.id ? v.id : v);
-	}
-
-	function merge3(base, mine, theirs) {
-		if (same(base, mine)) return theirs;
-		if (same(base, theirs) || same(mine, theirs)) return mine;
-		if (Array.isArray(base) && Array.isArray(mine) && Array.isArray(theirs)) {
-			const had = new Set(base.map(itemId));
-			const kept = new Set(mine.map(itemId));
-			const there = new Set(theirs.map(itemId));
-			return [...theirs.filter(v => !had.has(itemId(v)) || kept.has(itemId(v))), ...mine.filter(v => !had.has(itemId(v)) && !there.has(itemId(v)))];
-		}
-		if (plainObject(base) && plainObject(mine) && plainObject(theirs)) {
-			const out = { ...theirs };
-			for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
-				const v = merge3(base[k], mine[k], theirs[k]);
-				if (v === undefined) delete out[k];
-				else out[k] = v;
-			}
-			return out;
-		}
-		return mine;
 	}
 
 	function typing() {

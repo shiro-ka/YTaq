@@ -38,6 +38,7 @@
 		watchDescBelow: { key: 'ytaq_watch_desc_below', value: true },
 		watchCloseReplay: { key: 'ytaq_watch_close_replay', value: true },
 		feedShorts: { key: 'ytaq_feed_shorts', value: false },
+		feedAllName: { key: 'ytaq_feed_all_name', value: '' },
 		mute: { key: 'ytaq_mute', value: { words: [], channels: [], commentWords: false } },
 		membersOnly: { key: 'ytaq_members_only', value: { hide: true, extra: [] } },
 		homeHide: { key: 'ytaq_home_hide', value: { shelves: true, playlists: false } },
@@ -80,15 +81,15 @@
 		return !!v && typeof v === 'object' && !Array.isArray(v);
 	}
 
-	function merge(base, stored) {
-		for (const k of Object.keys(stored)) base[k] = plain(base[k]) && plain(stored[k]) ? merge(base[k], stored[k]) : stored[k];
+	function overlay(base, stored) {
+		for (const k of Object.keys(stored)) base[k] = plain(base[k]) && plain(stored[k]) ? overlay(base[k], stored[k]) : stored[k];
 		return base;
 	}
 
 	function resolve(name, stored) {
 		const d = defaults(name);
 		if (stored === undefined || stored === null) return d;
-		const v = plain(d) && plain(stored) ? merge(d, stored) : stored;
+		const v = plain(d) && plain(stored) ? overlay(d, stored) : stored;
 		return entry(name).upgrade ? entry(name).upgrade(v) : v;
 	}
 
