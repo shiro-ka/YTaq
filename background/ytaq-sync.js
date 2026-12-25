@@ -12,10 +12,11 @@
 	const applying = new Map();
 	const dirty = new Set();
 	let timer = 0;
-	let metaTimer = 0;
-	const ready = browser.storage.local.get([ON, META]).then(r => {
+	let failed = {};
+	const ready = browser.storage.local.get([ON, META, STATUS]).then(r => {
 		meta = r[META] || {};
 		on = !!r[ON];
+		failed = (r[STATUS] && r[STATUS].failed) || {};
 	});
 	let chain = ready;
 
@@ -23,13 +24,18 @@
 		return YTaqSettings.synced(key) && !key.includes('#');
 	}
 
+	function message(e) {
+		return String(e && e.message || e);
+	}
+
 	function queue(job) {
-		chain = chain.then(job).catch(e => status(String(e && e.message || e)));
+		chain = chain.then(job).catch(e => status(message(e)));
 		return chain;
 	}
 
 	async function status(error) {
-		await browser.storage.local.set({ [STATUS]: { at: Date.now(), error: error || null } });
+		const first = Object.values(failed)[0];
+		await browser.storage.local.set({ [STATUS]: { at: Date.now(), error: error || (first ? first.error : null), failed } });
 	}
 
 	async function saveMeta() {
@@ -51,12 +57,11 @@
 	async function push(keys) {
 		const values = await browser.storage.local.get(keys);
 		const heads = await browser.storage.sync.get(keys);
-		const write = {};
-		const drop = [];
 		for (const key of keys) {
 			const t = meta[key] || Date.now();
 			meta[key] = t;
 			const old = heads[key];
+			const write = {};
 			if (!(key in values)) {
 				write[key] = { t, n: 0, gone: true };
 			} else {
@@ -64,10 +69,16 @@
 				write[key] = { t, n: parts.length };
 				parts.forEach((p, i) => { write[key + '#' + i] = p; });
 			}
+			const drop = [];
 			if (old && old.n > write[key].n) for (let i = write[key].n; i < old.n; i++) drop.push(key + '#' + i);
+			try {
+				await browser.storage.sync.set(write);
+				if (drop.length) await browser.storage.sync.remove(drop);
+				delete failed[key];
+			} catch (e) {
+				failed[key] = { error: message(e), up: true };
+			}
 		}
-		await browser.storage.sync.set(write);
-		if (drop.length) await browser.storage.sync.remove(drop);
 		await saveMeta();
 		await status();
 	}
@@ -93,10 +104,16 @@
 				let json = '';
 				for (let i = 0; i < head.n; i++) json += parts[key + '#' + i] ?? '';
 				let value;
-				try { value = JSON.parse(json); } catch { continue; }
+				try {
+					value = JSON.parse(json);
+				} catch {
+					failed[key] = { error: '受け取った中身が壊れていました（' + key + '）', up: false };
+					continue;
+				}
 				applying.set(key, json);
 				put[key] = value;
 			}
+			if (failed[key] && !failed[key].up) delete failed[key];
 			took[key] = head.t;
 		}
 		for (const key of gone) applying.set(key, null);
@@ -129,7 +146,7 @@
 	function schedule() {
 		clearTimeout(timer);
 		timer = setTimeout(() => {
-			const keys = [...dirty];
+			const keys = [...new Set([...dirty, ...Object.keys(failed).filter(k => failed[k].up)])];
 			dirty.clear();
 			if (keys.length) queue(() => push(keys));
 		}, PUSH_DELAY);
@@ -157,11 +174,8 @@
 				touched = true;
 			}
 			if (!touched) return;
+			saveMeta();
 			if (on) schedule();
-			else {
-				clearTimeout(metaTimer);
-				metaTimer = setTimeout(saveMeta, PUSH_DELAY);
-			}
 		} else if (on && area === 'sync') {
 			const keys = [...new Set(Object.keys(changes).map(k => k.split('#')[0]))].filter(syncable);
 			if (keys.length) queue(() => pull(keys));
