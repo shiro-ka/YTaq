@@ -34,4 +34,5 @@ with zipfile.ZipFile('YTaq.xpi', 'w', zipfile.ZIP_DEFLATED) as z:
             z.write(p)
 PY
 fi
+python3 check-xpi.py YTaq.xpi || { rm -f YTaq.xpi; exit 1; }
 echo "built: $PWD/YTaq.xpi"
