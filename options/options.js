@@ -51,11 +51,13 @@
 		pattern.className = 'ytaq-title-pattern';
 		pattern.value = rule.pattern;
 		pattern.placeholder = '正規表現';
+		pattern.setAttribute('aria-label', '正規表現');
 		const replace = document.createElement('input');
 		replace.type = 'text';
 		replace.className = 'ytaq-title-replace';
 		replace.value = rule.replace;
 		replace.placeholder = '置き換え先（空なら消す）';
+		replace.setAttribute('aria-label', '置き換え先');
 		const remove = document.createElement('button');
 		remove.type = 'button';
 		remove.textContent = '削除';
@@ -265,7 +267,7 @@
 						this.renderChannels();
 						saveSoon();
 					}));
-					tag.lastChild.setAttribute('aria-label', '解除');
+					tag.lastChild.setAttribute('aria-label', tag.firstChild.textContent + ' を解除');
 					return tag;
 				}));
 			},
@@ -594,6 +596,11 @@
 				b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
 				saveSoon();
 			});
+		}
+		for (const b of document.querySelectorAll('.ytaq-info')) {
+			const name = b.parentElement.querySelector('label, h2');
+			const text = name ? [...name.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim() : '';
+			if (text) b.setAttribute('aria-label', '説明: ' + text);
 		}
 		for (const r of document.querySelectorAll('.ytaq-reset')) r.addEventListener('click', () => resetPage(r.closest('.ytaq-page')));
 		for (const b of document.querySelectorAll('.ytaq-wstate')) b.addEventListener('click', () => {

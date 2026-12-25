@@ -190,6 +190,7 @@
 			const text = el('textarea', 'ytaq-popup-comments-text');
 			text.rows = 2;
 			text.placeholder = 'コメントを書く';
+			text.setAttribute('aria-label', 'コメントを書く');
 			const send = el('button', 'ytaq-popup-comments-send', '送信');
 			send.type = 'button';
 			send.disabled = true;

@@ -56,6 +56,7 @@
 			input.className = 'ytaq-folder-new';
 			input.type = 'text';
 			input.placeholder = '＋ 新しいフォルダ';
+			input.setAttribute('aria-label', '新しいフォルダの名前');
 			input.addEventListener('keydown', async e => {
 				if (e.key !== 'Enter' || e.isComposing) return;
 				const name = input.value.trim();

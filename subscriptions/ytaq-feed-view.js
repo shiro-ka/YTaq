@@ -157,6 +157,7 @@
 
 	function rename(folder, head) {
 		const input = el('input', 'ytaq-feed-rename');
+		input.setAttribute('aria-label', 'フォルダの名前');
 		input.value = folder.name;
 		let done = false;
 		const commit = save => {

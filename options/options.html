@@ -292,7 +292,7 @@
           <button class="ytaq-info button button-icon" popovertarget="i-words" aria-label="説明">ⓘ</button>
           <div popover id="i-words" class="tray tray-popup ytaq-tip">タイトルに含まれていたら隠します。全角と半角、大文字と小文字は区別しません。/…/ で囲むと正規表現になります。チャンネルのページでは隠しません。</div>
         </div>
-        <textarea class="ytaq-words w-full" rows="4" placeholder="1行に1つ"></textarea>
+        <textarea class="ytaq-words w-full" rows="4" placeholder="1行に1つ" aria-label="隠す単語"></textarea>
         <label><input type="checkbox" data-set="mute.commentWords"> コメントも同じ単語で隠す</label>
       </div>
 
@@ -456,7 +456,7 @@
     <section class="ytaq-page stack gap-4" data-page="css" data-reset="customCss" hidden>
       <div class="row between middle"><h1 class="fs-24 fw-700">カスタム CSS</h1><button class="ytaq-reset button button-outline">既定に戻す</button></div>
       <div class="tray stack gap-3">
-        <textarea class="w-full" data-set="customCss" rows="10" spellcheck="false" placeholder="html { --ytaq-color-bg: oklch(18% 0.05 150); }"></textarea>
+        <textarea class="w-full" data-set="customCss" rows="10" spellcheck="false" aria-label="カスタム CSS" placeholder="html { --ytaq-color-bg: oklch(18% 0.05 150); }"></textarea>
         <span class="note fs-12">YouTube のすべてのページに入ります。設定画面には入りません。</span>
       </div>
     </section>
