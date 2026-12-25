@@ -141,7 +141,7 @@
         <div data-needs="watchWide" class="ytaq-opt row between middle">
           <label><input type="checkbox" data-set="watchRelated"> 関連動画を出す</label>
         </div>
-        <div data-needs="watchWide" class="ytaq-opt row between middle">
+        <div data-needs="watchWide watchSide" class="ytaq-opt row between middle">
           <label><input type="checkbox" data-set="watchDescBelow"> 関連動画を出さないときは、空いた場所に概要を出す</label>
         </div>
       </div>
@@ -202,11 +202,11 @@
           <label><input type="checkbox" value="subscribe"> チャンネル登録</label>
           <label><input type="checkbox" value="folder"> フォルダ</label>
           <label><input type="checkbox" value="like"> 高評価</label>
-          <label><input type="checkbox" value="likeCount"> 高評価の数</label>
+          <label data-needs="popupInfo.like"><input type="checkbox" value="likeCount"> 高評価の数</label>
           <label><input type="checkbox" value="dislike"> 低評価</label>
           <label><input type="checkbox" value="save"> 保存（後で見る・再生リスト）</label>
           <label><input type="checkbox" value="description"> 概要</label>
-          <label><input type="checkbox" value="shortsDescInline"> Shorts では概要を右の列に最初から出す</label>
+          <label data-needs="popupInfo.description"><input type="checkbox" value="shortsDescInline"> Shorts では概要を右の列に最初から出す</label>
           <label><input type="checkbox" value="commentReplies"> コメントの返信</label>
           <label><input type="checkbox" value="commentWrite"> コメントを書く</label>
         </div>

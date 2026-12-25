@@ -90,7 +90,10 @@
 	}
 
 	function field(path) {
-		return document.querySelector(`[data-set="${path}"]`);
+		const whole = document.querySelector(`[data-set="${path}"]`);
+		if (whole) return whole;
+		const at = path.lastIndexOf('.');
+		return document.querySelector(`[data-set="${path.slice(0, at)}"] [value="${path.slice(at + 1)}"]`);
 	}
 
 	function read(e) {
@@ -117,7 +120,7 @@
 
 	function syncNeeds() {
 		for (const e of document.querySelectorAll('[data-needs]')) {
-			const on = read(field(e.dataset.needs));
+			const on = e.dataset.needs.split(' ').every(path => read(field(path)));
 			if (e.matches(FIELD)) {
 				e.disabled = !on;
 				continue;
@@ -548,13 +551,13 @@
 		const grid = on('searchGrid');
 		search.classList.toggle('ytaq-grid', grid);
 		search.classList.toggle('ytaq-header', grid && on('cardHeader'));
-		search.classList.toggle('ytaq-no-badges', on('hideCardBadges'));
+		search.classList.toggle('ytaq-no-badges', grid && on('hideCardBadges'));
 		search.classList.toggle('ytaq-compact-on', grid && on('compactCards.search'));
 		const watch = document.querySelector('.ytaq-yt-watch');
 		watch.classList.toggle('ytaq-narrow', !on('watchWide'));
 		watch.classList.toggle('ytaq-side', on('watchWide') && on('watchSide'));
 		watch.classList.toggle('ytaq-related', on('watchRelated'));
-		watch.classList.toggle('ytaq-desc', !on('watchRelated') && on('watchDescBelow'));
+		watch.classList.toggle('ytaq-desc', on('watchWide') && on('watchSide') && !on('watchRelated') && on('watchDescBelow'));
 		const popup = document.querySelector('.ytaq-yt-popup');
 		const info = Object.fromEntries([...field('popupInfo').querySelectorAll('input')].map(cb => [cb.value, cb.checked]));
 		for (const e of popup.querySelectorAll('[data-show]')) e.hidden = !info[e.dataset.show];
