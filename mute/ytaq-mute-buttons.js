@@ -75,7 +75,7 @@
 		row.className = MENU_ROW;
 		row.setAttribute('role', 'menuitem');
 		row.dataset.video = videoId;
-		row.append(YTaqIcons.create('visibility_off'), document.createTextNode('チャンネルをミュート'));
+		row.append(YTaqIcons.create('visibility_off'), document.createTextNode('このチャンネルをミュート'));
 		row.addEventListener('click', async e => {
 			e.stopPropagation();
 			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));

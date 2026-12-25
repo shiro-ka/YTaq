@@ -553,7 +553,7 @@
 		if (manager && root.parentElement !== manager) manager.appendChild(root);
 		if (stale) render();
 		if (toggle.parentElement !== document.body) document.body.appendChild(toggle);
-		toggle.textContent = native ? 'フォルダの新着に戻る' : 'YouTube の一覧を見る';
+		toggle.textContent = native ? 'タイムラインに戻る' : '登録チャンネルを見る';
 		if (!native) {
 			chrome.runtime.sendMessage({ type: 'ytaq-feed-refresh' });
 			loadResume();

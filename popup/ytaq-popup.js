@@ -115,7 +115,7 @@
 		const bar = el('div', 'ytaq-popup-bar');
 		const actions = el('div', 'ytaq-popup-actions');
 
-		const openLink = iconButton('a', 'ytaq-popup-open-original', 'open_in_new', 'YouTubeで開く');
+		const openLink = iconButton('a', 'ytaq-popup-open-original', 'open_in_new', 'YouTube で開く');
 		openLink.href = watchUrl(videoId);
 		openLink.target = '_blank';
 		openLink.rel = 'noopener';

@@ -35,7 +35,7 @@
         <a href="#folder" class="ytaq-feature tray stack">
           <div class="ytaq-mini ytaq-mini-folder"><span>ゲーム</span><span>音楽</span><span>学び</span></div>
           <strong>登録チャンネルを分けて見る</strong>
-          <span class="note fs-12">チャンネルをフォルダに入れて、フォルダごとの新着だけを並べます。</span>
+          <span class="note fs-12">チャンネルをフォルダに入れて、フォルダごとの新着をタイムラインに並べます。</span>
         </a>
         <a href="#mute" class="ytaq-feature tray stack">
           <div class="ytaq-mini ytaq-mini-mute"><i></i><i class="ytaq-gone"></i><i></i><i class="ytaq-gone"></i></div>
@@ -240,6 +240,7 @@
 
     <section class="ytaq-page stack gap-4" data-page="subs" data-reset="compactCards.subs compactCards.channel" hidden>
       <div class="row between middle"><h1 class="fs-24 fw-700">登録チャンネル</h1><button class="ytaq-reset button button-outline">既定に戻す</button></div>
+      <p class="note fs-12">タイムラインから「登録チャンネルを見る」で開く、YouTube の一覧の設定です。</p>
       <div class="tray stack gap-3">
         <div class="ytaq-opt row between middle">
           <label><input type="checkbox" data-set="compactCards.subs"> 登録チャンネルのカードを小さくする</label>
@@ -282,25 +283,25 @@
           <div class="field"><input type="number" class="ytaq-watchedPercent" min="1" max="100" step="1" aria-label="割合"><span>% 以上見た動画</span></div>
         </div>
         <div class="ytaq-places row wrap" data-set="hideWatched.places">
-          <button value="home">ホーム</button><button value="search">検索</button><button value="related">関連動画</button><button value="feed">フォルダ</button><button value="subs">登録チャンネル</button><button value="channel">チャンネルのページ</button><button value="explore">ハッシュタグ・探索</button>
+          <button value="home">ホーム</button><button value="search">検索</button><button value="related">関連動画</button><button value="feed">タイムライン</button><button value="subs">登録チャンネル</button><button value="channel">チャンネルのページ</button><button value="explore">ハッシュタグ・探索</button>
         </div>
       </div>
 
       <div class="tray stack gap-3">
         <div class="row between middle">
-          <h2 class="fs-16 fw-700">単語</h2>
+          <h2 class="fs-16 fw-700">ミュートする単語</h2>
           <button class="ytaq-info button button-icon" popovertarget="i-words" aria-label="説明">ⓘ</button>
-          <div popover id="i-words" class="tray tray-popup ytaq-tip">タイトルに含まれていたら隠します。全角と半角、大文字と小文字は区別しません。/…/ で囲むと正規表現になります。チャンネルのページでは隠しません。</div>
+          <div popover id="i-words" class="tray tray-popup ytaq-tip">タイトルに含まれていたら、その動画を隠します。全角と半角、大文字と小文字は区別しません。/…/ で囲むと正規表現になります。チャンネルのページでは隠しません。</div>
         </div>
         <textarea class="ytaq-words w-full" rows="4" placeholder="1行に1つ" aria-label="隠す単語"></textarea>
-        <label><input type="checkbox" data-set="mute.commentWords"> コメントも同じ単語で隠す</label>
+        <label><input type="checkbox" data-set="mute.commentWords"> コメントも同じ単語でミュートする</label>
       </div>
 
       <div class="tray stack gap-3">
         <div class="row between middle">
-          <h2 class="fs-16 fw-700">チャンネル</h2>
+          <h2 class="fs-16 fw-700">ミュートしたチャンネル</h2>
           <button class="ytaq-info button button-icon" popovertarget="i-ch" aria-label="説明">ⓘ</button>
-          <div popover id="i-ch" class="tray tray-popup ytaq-tip">動画とコメントを隠します。動画のカードの「⋮」や、コメントの横のボタンから足せます。チャンネルのページでは隠しません。</div>
+          <div popover id="i-ch" class="tray tray-popup ytaq-tip">動画とコメントを隠します。動画のカードの「⋮」の「このチャンネルをミュート」や、コメントの横のボタンから足せます。チャンネルのページでは隠しません。</div>
         </div>
         <div class="ytaq-muteChannels row wrap"></div>
       </div>
@@ -352,7 +353,7 @@
         </div>
         <div class="row wrap" data-set="titleClean.places">
           <label><input type="checkbox" value="list"> 一覧（ホーム・検索・チャンネル・関連動画）</label>
-          <label><input type="checkbox" value="feed"> フォルダの新着</label>
+          <label><input type="checkbox" value="feed"> タイムライン</label>
           <label><input type="checkbox" value="popup"> ポップアップの見出し</label>
           <label><input type="checkbox" value="watch"> 再生ページのタイトル</label>
         </div>
@@ -388,7 +389,7 @@
       <h1 class="fs-24 fw-700">フォルダ</h1>
       <div class="tray stack gap-3">
         <div class="ytaq-opt row between middle">
-          <label><input type="checkbox" class="ytaq-feed-shorts"> フォルダの新着に Shorts も出す</label>
+          <label><input type="checkbox" class="ytaq-feed-shorts"> タイムラインに Shorts も出す</label>
           <button class="ytaq-info button button-icon" popovertarget="i-fshorts" aria-label="説明">ⓘ</button>
           <div popover id="i-fshorts" class="tray tray-popup ytaq-tip">オフのときは、チャンネルのショートのタブを読まないので、新着の読み込みが軽くなります。</div>
         </div>

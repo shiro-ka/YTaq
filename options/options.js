@@ -665,7 +665,7 @@
 				return toast('YT Aq の書き出したファイルではありません', 'error');
 			}
 			const incoming = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => S.exported(k)));
-			if (!confirm('今の設定・フォルダ・ミュート・速度を、このファイルの中身に入れ替えます。')) return;
+			if (!confirm('今の設定・フォルダ・隠すコンテンツ・速度を、このファイルの中身に入れ替えます。')) return;
 			await YTaqStore.remove(backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
 			await YTaqStore.set(incoming);
 			location.reload();
@@ -750,7 +750,7 @@
 		if (!folder.channels.length) {
 			const p = document.createElement('p');
 			p.classList.add('note');
-			p.textContent = 'チャンネルが入っていません';
+			p.textContent = 'チャンネルがまだ入っていません';
 			card.append(p);
 		}
 		for (const id of folder.channels) {

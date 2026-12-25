@@ -19,19 +19,19 @@
 		const rateDisplay = document.createElement('button');
 		rateDisplay.className = 'ytaq-popup-rate-display';
 		rateDisplay.textContent = '1.00x';
-		rateDisplay.title = '再生速度（クリックでプリセット循環）';
+		rateDisplay.title = '再生速度（押すと、設定した速度に順に切り替わる）';
 
 		const rateMinus = document.createElement('button');
 		rateMinus.className = 'ytaq-popup-rate-btn';
 		rateMinus.append(YTaqIcons.create('remove'));
-		rateMinus.title = '遅くする';
-		rateMinus.setAttribute('aria-label', '遅くする');
+		rateMinus.title = '再生速度を下げる';
+		rateMinus.setAttribute('aria-label', '再生速度を下げる');
 
 		const ratePlus = document.createElement('button');
 		ratePlus.className = 'ytaq-popup-rate-btn';
 		ratePlus.append(YTaqIcons.create('add'));
-		ratePlus.title = '速くする';
-		ratePlus.setAttribute('aria-label', '速くする');
+		ratePlus.title = '再生速度を上げる';
+		ratePlus.setAttribute('aria-label', '再生速度を上げる');
 
 		box.append(rateMinus, rateDisplay, ratePlus);
 
