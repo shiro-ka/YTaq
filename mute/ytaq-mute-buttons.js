@@ -70,10 +70,10 @@
 	}
 
 	function menuRow(videoId, item) {
-		const row = document.createElement('div');
+		const row = document.createElement('button');
+		row.type = 'button';
 		row.className = MENU_ROW;
 		row.setAttribute('role', 'menuitem');
-		row.tabIndex = 0;
 		row.dataset.video = videoId;
 		row.append(YTaqIcons.create('visibility_off'), document.createTextNode('チャンネルをミュート'));
 		row.addEventListener('click', async e => {

@@ -627,12 +627,16 @@ html[data-ytaq-theme] .ytaq-popup-channel-row .ytaq-folder-btn {
 	background: transparent;
 	color: var(--ytaq-color-text-note);
 	cursor: pointer;
-	visibility: hidden;
+	opacity: 0;
 }
 
 .ytaq-popup-comment:hover .ytaq-popup-comment-mute,
 .ytaq-popup-comment-mute:focus-visible {
-	visibility: visible;
+	opacity: 1;
+}
+
+.ytaq-popup-comment-mute:focus-visible {
+	outline: 2px solid var(--ytaq-color-accent);
 }
 
 .ytaq-popup-comment-mute:hover {
