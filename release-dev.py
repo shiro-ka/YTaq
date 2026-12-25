@@ -33,8 +33,14 @@ def stamp(base):
 
 
 def build(version):
-    subprocess.run([os.path.join(ROOT, 'build-xpi.sh')], check=True, stdout=subprocess.DEVNULL)
-    src = os.path.join(ROOT, 'YTaq.xpi')
+    dirty = subprocess.run(['git', '-C', ROOT, 'status', '--porcelain', '--untracked-files=no', '--', '.', ':!.claude'], check=True, capture_output=True, text=True).stdout.strip()
+    if dirty:
+        print('コミットしていない変更は入りません:\n' + dirty, file=sys.stderr)
+    tree = tempfile.mkdtemp()
+    archive = subprocess.run(['git', '-C', ROOT, 'archive', 'HEAD'], check=True, capture_output=True).stdout
+    subprocess.run(['tar', '-x', '-C', tree], input=archive, check=True)
+    subprocess.run([os.path.join(tree, 'build-xpi.sh')], check=True, stdout=subprocess.DEVNULL)
+    src = os.path.join(tree, 'YTaq.xpi')
     out = os.path.join(os.environ.get('TMPDIR', '/tmp'), 'YTaq-%s.xpi' % version)
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
@@ -53,8 +59,10 @@ def sign(xpi):
     out = os.path.join(work, 'out')
     with zipfile.ZipFile(xpi) as z:
         z.extractall(src)
-    env = dict(os.environ, NODE_USE_ENV_PROXY='1', PATH=os.path.expanduser('~/.local/node/bin') + ':' + os.environ.get('PATH', ''))
-    subprocess.run(['npx', '-y', 'web-ext@8', 'sign', '--channel=unlisted', '--source-dir', src, '--artifacts-dir', out,
+    keep = ('HOME', 'TMPDIR', 'LANG', 'WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET', 'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE')
+    env = {k: v for k, v in os.environ.items() if k in keep or k.lower() in ('http_proxy', 'https_proxy', 'no_proxy', 'all_proxy')}
+    env.update(NODE_USE_ENV_PROXY='1', PATH=os.path.expanduser('~/.local/node/bin') + ':' + os.environ.get('PATH', ''))
+    subprocess.run(['npx', '-y', 'web-ext@8.10.0', 'sign', '--channel=unlisted', '--source-dir', src, '--artifacts-dir', out,
                     '--approval-timeout', '900000'], check=True, env=env, stdout=sys.stderr)
     signed = [f for f in os.listdir(out) if f.endswith('.xpi')]
     if not signed:
@@ -86,11 +94,19 @@ def main():
     updates = {'addons': {ADDON_ID: {'updates': [{'version': version, 'update_link': DOWNLOAD + name}]}}}
 
     rel = release()
-    for asset in rel.get('assets', []):
-        api('DELETE', API + '/releases/assets/%d' % asset['id'])
+    old = rel.get('assets', [])
+    for asset in old:
+        if asset['name'] == name:
+            api('DELETE', API + '/releases/assets/%d' % asset['id'])
     with open(xpi, 'rb') as f:
         upload(rel, name, f.read(), 'application/x-xpinstall')
+    for asset in old:
+        if asset['name'] == 'updates.json':
+            api('DELETE', API + '/releases/assets/%d' % asset['id'])
     upload(rel, 'updates.json', json.dumps(updates, indent=2).encode(), 'application/json')
+    for asset in old:
+        if asset['name'] not in (name, 'updates.json'):
+            api('DELETE', API + '/releases/assets/%d' % asset['id'])
     print(version, DOWNLOAD + name)
 
 
