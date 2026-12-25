@@ -234,11 +234,32 @@
 			}
 		};
 
+		const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+		const escape = t => {
+			const menus = content.querySelectorAll('.ytaq-popup-drop-menu:not([hidden])');
+			if (menus.length) {
+				for (const m of menus) m.hidden = true;
+				return true;
+			}
+			if (typing(t) && content.contains(t)) {
+				t.blur();
+				popup.focus();
+				return true;
+			}
+			return false;
+		};
+
 		const onKey = e => {
-			if (e.key === 'Escape') return hideVideoPopup();
+			if (e.key === 'Escape') {
+				if (e.isComposing) return;
+				if (!escape(e.target)) return hideVideoPopup();
+				e.preventDefault();
+				e.stopPropagation();
+				return;
+			}
 			if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
 			const t = e.target;
-			if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+			if (typing(t)) return;
 			const fn = KEYS[e.key] || (e.key.length === 1 ? KEYS[e.key.toLowerCase()] : null);
 			if (!fn) return;
 			e.preventDefault();
