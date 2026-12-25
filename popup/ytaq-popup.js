@@ -73,6 +73,9 @@
 		hideVideoPopup();
 
 		const onClose = f => closers.push(f);
+		onClose(YTaq.onNavigateStart(hideVideoPopup));
+		window.addEventListener('popstate', hideVideoPopup);
+		onClose(() => window.removeEventListener('popstate', hideVideoPopup));
 		const popup = el('div', 'ytaq-popup');
 		const content = el('div', 'ytaq-popup-content');
 		if (isShorts) content.classList.add('ytaq-popup-shorts');
