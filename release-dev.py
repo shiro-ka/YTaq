@@ -48,6 +48,7 @@ def build(version):
             if item.filename == 'manifest.json':
                 manifest = json.loads(data)
                 manifest['version'] = version
+                manifest['browser_specific_settings']['gecko']['update_url'] = DOWNLOAD + 'updates.json'
                 data = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
             zout.writestr(item, data)
     return out

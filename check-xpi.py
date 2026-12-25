@@ -77,6 +77,13 @@ def main(path):
         if pat is JS_REF:
             for r in ROOT_REF.findall(text):
                 todo.append((posixpath.normpath(r.lstrip('/')), ref))
+    gecko = m.get('browser_specific_settings', {}).get('gecko', {})
+    if 'update_url' in gecko:
+        print('manifest に update_url がある: ' + gecko['update_url'], file=sys.stderr)
+        sys.exit(1)
+    if not re.fullmatch(r'\d+\.\d+', m.get('version', '')):
+        print('manifest の version が公開の形(2.1 など)ではない: ' + m.get('version', ''), file=sys.stderr)
+        sys.exit(1)
     if missing:
         print('xpi に入っていないファイル:', file=sys.stderr)
         for x in sorted(missing):
