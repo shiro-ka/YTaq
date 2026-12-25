@@ -49,9 +49,14 @@
 
 	async function fetchMemberships() {
 		if (!joinedLoaded || membersFetching || !membersOpt.hide || !window.YTaqInnertube) return;
-		if (joined.at && Date.now() - joined.at < MEMBERS_TTL) return;
 		membersFetching = true;
 		try {
+			const cfg = await window.YTaqInnertube.waitConfig();
+			const account = (cfg && cfg.account) || null;
+			if ((joined.account || null) !== account) {
+				joined = { ids: [], handles: [], at: 0, account };
+				rebuildMembers();
+			} else if (joined.at && Date.now() - joined.at < MEMBERS_TTL) return;
 			const json = await window.YTaqInnertube.call('browse', { browseId: 'FEmemberships_and_purchases' });
 			const ids = new Set();
 			const handles = new Set();
@@ -64,7 +69,7 @@
 				}
 				for (const k in n) walk(n[k]);
 			})(json.contents);
-			joined = { ids: [...ids], handles: [...handles], at: Date.now() };
+			joined = { ids: [...ids], handles: [...handles], at: Date.now(), account };
 			YTaqStore.set({ [MEMBERS_KEY]: joined });
 			rebuildMembers();
 		} catch {

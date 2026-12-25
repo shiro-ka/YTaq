@@ -38,10 +38,12 @@
 
 	YTaq.ready(async () => {
 		const subs = await YTaqChannels.getSubs();
-		if (Date.now() - subs.fetchedAt < INTERVAL_MS) return;
+		const cfg = await window.YTaqInnertube.waitConfig();
+		const account = (cfg && cfg.account) || null;
+		if ((subs.account || null) === account && Date.now() - subs.fetchedAt < INTERVAL_MS) return;
 		try {
 			const channels = await fetchSubs();
-			if (channels.length) await YTaqChannels.setSubs(channels);
+			if (channels.length) await YTaqChannels.setSubs(channels, account);
 		} catch (e) {
 			YTaq.warn('subs: fetch', e.message);
 		}

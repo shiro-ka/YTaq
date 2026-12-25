@@ -21,6 +21,7 @@
 				visitorData: get('VISITOR_DATA'),
 				sessionIndex: get('SESSION_INDEX') || '0',
 				pageId: get('DELEGATED_SESSION_ID'),
+				account: get('DATASYNC_ID'),
 				hl: get('HL') || 'ja',
 				gl: get('GL') || 'JP'
 			};
@@ -46,6 +47,7 @@
 				visitorData: pick('VISITOR_DATA'),
 				sessionIndex: pick('SESSION_INDEX') || '0',
 				pageId: pick('DELEGATED_SESSION_ID'),
+				account: pick('DATASYNC_ID'),
 				hl: pick('HL') || 'ja',
 				gl: pick('GL') || 'JP'
 			};

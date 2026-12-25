@@ -129,7 +129,7 @@
 		return (await read([SUBS_KEY]))[SUBS_KEY] || { fetchedAt: 0, channels: [] };
 	}
 
-	async function setSubs(channels) {
+	async function setSubs(channels, account) {
 		const got = await read([RATES_KEY, OLD_RATES_KEY]);
 		const rates = got[RATES_KEY] || {};
 		const old = got[OLD_RATES_KEY] || {};
@@ -137,7 +137,7 @@
 			if (old[c.name] && !rates[c.id]) rates[c.id] = { rate: old[c.name] };
 			delete old[c.name];
 		}
-		await write({ [SUBS_KEY]: { fetchedAt: Date.now(), channels }, [RATES_KEY]: rates, [OLD_RATES_KEY]: old });
+		await write({ [SUBS_KEY]: { fetchedAt: Date.now(), account: account || null, channels }, [RATES_KEY]: rates, [OLD_RATES_KEY]: old });
 		await remember(channels);
 	}
 
