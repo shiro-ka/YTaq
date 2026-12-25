@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-css_files=$(ls ytaq-style.css perf/ytaq-perf.css shorts/*.css popup/*.css home/*.css watch/*.css subscriptions/*.css folder/*.css rate/*.css mute/*.css)
+css_files=$(ls ytaq-style.css perf/ytaq-perf.css shorts/*.css popup/*.css home/*.css watch/*.css subscriptions/*.css folder/*.css rate/*.css mute/*.css loading/*.css)
 
 missing=0
 for v in $(grep -ho 'var(--ytaq-[a-z0-9-]*' $css_files | sed 's/var(//' | sort -u); do
@@ -18,7 +18,7 @@ fi
 
 rm -f YTaq.xpi
 targets="manifest.json ytaq-palette.css ytaq-variables.css ytaq-style.css \
-  core theme perf shorts background popup home watch rate title folder subscriptions mute options icons"
+  core theme perf shorts background popup home watch rate title folder subscriptions mute loading options icons"
 if command -v zip >/dev/null; then
   zip -r -FS YTaq.xpi $targets -x '*.DS_Store' -x 'perf/measure.js' >/dev/null
 else

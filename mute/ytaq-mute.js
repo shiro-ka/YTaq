@@ -71,6 +71,14 @@
 		}
 	}
 
+	function wanted() {
+		return M.rules.any || M.dirty || M.hideOn || M.hideDirty || M.members.hide;
+	}
+
+	function judge(items) {
+		if (wanted()) scan([...new Set(items.map(outerItem))], [], true);
+	}
+
 	let scheduled = false;
 	let full = true;
 	const roots = new Set();
@@ -82,7 +90,7 @@
 		scheduled = true;
 		requestAnimationFrame(() => {
 			scheduled = false;
-			const active = M.rules.any || M.dirty || M.hideOn || M.hideDirty || M.members.hide;
+			const active = wanted();
 			const all = full;
 			full = false;
 			const target = all
@@ -98,6 +106,7 @@
 
 	M.schedule = schedule;
 	M.recheckPending = recheckPending;
+	M.judge = judge;
 
 	YTaqStore.prime([M.OWNERS_KEY, M.MEMBERS_KEY, 'ytaq_channel_handles']);
 	YTaqSettings.watch('mute', M.configure);

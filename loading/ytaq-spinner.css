@@ -1,0 +1,23 @@
+.ytaq-loading-box {
+  position: relative;
+}
+
+.ytaq-loading-spinner {
+  position: absolute;
+  top: calc(50% - 30px);
+  left: calc(50% - 30px);
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border: 6px solid var(--ytaq-color-line-weak);
+  border-top-color: var(--ytaq-color-accent);
+  border-radius: var(--ytaq-radius-pill);
+  pointer-events: none;
+  contain: strict;
+}
+
+html > .ytaq-loading-spinner {
+  position: fixed;
+  z-index: 2000;
+  top: calc(50vh + 28px - 30px);
+}
