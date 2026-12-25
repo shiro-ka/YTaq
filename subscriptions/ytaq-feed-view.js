@@ -422,9 +422,9 @@
 		const ids = new Set(folder.channels);
 		const own = Object.values(feed.videos).filter(v => ids.has(v.channel));
 		if (own.some(v => !v.published)) return '読み込み中…';
-		if (own.length) return 'Shorts のほかに新着はありません';
-		if (folder.channels.every(id => feed.channels[id].failed)) return '新着を読み込めませんでした';
-		return '新着はありません';
+		if (own.length) return 'Shorts のほかに動画はありません';
+		if (folder.channels.every(id => feed.channels[id].failed)) return '動画を読み込めませんでした';
+		return '動画はありません';
 	}
 
 	function allColumn() {
@@ -432,10 +432,10 @@
 		col.dataset.folder = ALL_ID;
 		const head = el('header', 'ytaq-feed-column-head');
 		const videos = allVideos ? allVideos.filter(e => visible(e.v)) : null;
-		head.append(el('span', 'ytaq-feed-column-name', '登録チャンネル'), el('span', 'ytaq-feed-column-count', videos ? videos.length + ' 本' : ''));
+		head.append(el('span', 'ytaq-feed-column-name', '新着'), el('span', 'ytaq-feed-column-count', videos ? videos.length + ' 本' : ''));
 		const list = el('div', 'ytaq-feed-list');
 		if (videos && videos.length) list.append(...videos.map(e => item(e.id, e.v)));
-		else if (videos) list.append(el('p', 'ytaq-feed-empty', allVideos.length ? 'Shorts のほかに新着はありません' : '新着はありません'));
+		else if (videos) list.append(el('p', 'ytaq-feed-empty', allVideos.length ? 'Shorts のほかに動画はありません' : '動画はありません'));
 		else if (allFailed) list.append(failedNote(() => {
 			allFailed = false;
 			render();
