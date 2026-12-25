@@ -8,6 +8,8 @@
 	const RSS_SIZE = 15;
 	const KEEP_PER_CHANNEL = 200;
 	const DETAILS_PER_RUN = 60;
+	const DETAILS_FIRST = 30;
+	const REQUEST_GAP_MS = 300;
 	const RECHECK_MS = 30 * 60 * 1000;
 	const SHORTS_MAX_SECONDS = 180;
 	const INTERVAL_MS = 30 * 60 * 1000;
@@ -186,9 +188,22 @@
 		return !!unsettled && Date.now() - (d.checkedAt || 0) > RECHECK_MS;
 	}
 
+	function detailQueue(feed) {
+		const rank = {};
+		const byChannel = {};
+		for (const id of Object.keys(feed.videos)) (byChannel[feed.videos[id].channel] = byChannel[feed.videos[id].channel] || []).push(id);
+		const time = id => feed.videos[id].published || 0;
+		for (const ids of Object.values(byChannel)) ids.sort((a, b) => time(b) - time(a)).forEach((id, i) => { rank[id] = i; });
+		const ids = Object.keys(feed.videos).filter(id => needsDetail(feed.videos[id].detail));
+		ids.sort((a, b) => (rank[a] >= DETAILS_FIRST) - (rank[b] >= DETAILS_FIRST) || time(b) - time(a));
+		return { ids, first: ids.filter(id => rank[id] < DETAILS_FIRST).length };
+	}
+
 	async function fillDetails(feed) {
-		const todo = Object.keys(feed.videos).filter(id => needsDetail(feed.videos[id].detail)).slice(0, DETAILS_PER_RUN);
+		const queue = detailQueue(feed);
+		const todo = queue.ids.slice(0, DETAILS_PER_RUN);
 		for (const id of todo) {
+			await new Promise(ok => setTimeout(ok, REQUEST_GAP_MS));
 			try {
 				const d = await details(id);
 				const v = feed.videos[id];
@@ -199,7 +214,7 @@
 				return false;
 			}
 		}
-		return todo.length === DETAILS_PER_RUN;
+		return queue.first > DETAILS_PER_RUN;
 	}
 
 	let running = null;

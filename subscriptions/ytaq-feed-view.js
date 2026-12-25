@@ -508,6 +508,7 @@
 
 	function apply() {
 		const on = onPage();
+		readFeed(on);
 		const manager = document.querySelector('ytd-page-manager');
 		document.documentElement.classList.toggle('ytaq-feed-on', on && !native);
 		if (!on) {
@@ -553,14 +554,26 @@
 		render();
 	});
 
-	YTaq.getStorage('ytaq_feed', null).then(v => {
-		feed = v;
-		render();
-	});
-	YTaq.onStorageChange('ytaq_feed', v => {
-		feed = v;
-		render();
-	});
+	let feedOff = null;
+
+	function readFeed(on) {
+		if (!on) {
+			if (feedOff) feedOff();
+			feedOff = null;
+			feed = null;
+			return;
+		}
+		if (feedOff) return;
+		feedOff = YTaq.onStorageChange('ytaq_feed', v => {
+			feed = v;
+			render();
+		});
+		YTaq.getStorage('ytaq_feed', null).then(v => {
+			if (!feedOff) return;
+			feed = v;
+			render();
+		});
+	}
 
 	YTaq.ready(() => {
 		apply();

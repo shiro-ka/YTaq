@@ -97,6 +97,7 @@
 	chrome.storage.onChanged.addListener((changes, name) => {
 		if (name !== 'local') return;
 		for (const [k, c] of Object.entries(changes)) {
+			if (!cache.has(k) && !loading.has(k)) continue;
 			cache.set(k, c.newValue);
 			loading.delete(k);
 		}

@@ -195,7 +195,7 @@
 		},
 
 		onStorageChange(key, cb) {
-			YTaqStore.on(key, v => safe(cb, v[key]));
+			return YTaqStore.on(key, v => safe(cb, v[key]));
 		}
 	};
 
