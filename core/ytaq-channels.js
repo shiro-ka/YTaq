@@ -7,9 +7,10 @@
 	const FOLDERS_KEY = 'ytaq_folders';
 	const MUTE_KEY = 'ytaq_mute';
 	const HANDLES_KEY = 'ytaq_channel_handles';
-	const OLD_RATES_KEY = 'ytaq_playbackrate';
+	const UNUSED_KEY = 'ytaq-names-unused';
+	const UNUSED_MS = 24 * 60 * 60 * 1000;
 
-	YTaqStore.prime([RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY, OLD_RATES_KEY]);
+	YTaqStore.prime([RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY]);
 	const read = YTaqStore.get;
 
 	function referenced(got) {
@@ -73,6 +74,22 @@
 		if (named) got[NAMES_KEY] = names;
 	}
 
+	async function forgetUnused() {
+		await YTaqStore.edit([NAMES_KEY, RATES_KEY, FOLDERS_KEY, MUTE_KEY, UNUSED_KEY], got => {
+			const names = got[NAMES_KEY] || {};
+			const used = referenced(got);
+			const was = got[UNUSED_KEY] || {};
+			const waiting = {};
+			for (const id of Object.keys(names)) {
+				if (used.has(id)) continue;
+				const since = was[id] || Date.now();
+				if (Date.now() - since >= UNUSED_MS) delete names[id];
+				else waiting[id] = since;
+			}
+			if (got[UNUSED_KEY] || Object.keys(waiting).length) got[UNUSED_KEY] = waiting;
+		}, { replace: [UNUSED_KEY] });
+	}
+
 	function rememberInto(got, list) {
 		const names = got[NAMES_KEY] || {};
 		const used = referenced(got);
@@ -95,21 +112,10 @@
 	}
 
 	async function getRate(id, name) {
-		const got = await read([RATES_KEY, OLD_RATES_KEY]);
-		const rates = got[RATES_KEY] || {};
-		if (rates[id]) {
-			await remember([{ id, name }]);
-			return rates[id].rate;
-		}
-		const old = got[OLD_RATES_KEY] || {};
-		if (!old[name]) return null;
-		const rate = old[name];
-		await YTaqStore.edit([OLD_RATES_KEY, ...NAME_KEYS], g => {
-			g[RATES_KEY] = Object.assign(g[RATES_KEY] || {}, { [id]: { rate } });
-			if (g[OLD_RATES_KEY]) delete g[OLD_RATES_KEY][name];
-			rememberInto(g, [{ id, name }]);
-		});
-		return rate;
+		const saved = ((await read([RATES_KEY]))[RATES_KEY] || {})[id];
+		if (!saved) return null;
+		await remember([{ id, name }]);
+		return saved.rate;
 	}
 
 	async function setRate(id, name, rate) {
@@ -130,16 +136,8 @@
 	}
 
 	async function setSubs(channels, account) {
-		await YTaqStore.edit([SUBS_KEY, OLD_RATES_KEY, ...NAME_KEYS], g => {
-			const rates = g[RATES_KEY] || {};
-			const old = g[OLD_RATES_KEY] || {};
-			for (const c of channels) {
-				if (old[c.name] && !rates[c.id]) rates[c.id] = { rate: old[c.name] };
-				delete old[c.name];
-			}
+		await YTaqStore.edit([SUBS_KEY, ...NAME_KEYS], g => {
 			g[SUBS_KEY] = { fetchedAt: Date.now(), account: account || null, channels };
-			if (Object.keys(rates).length) g[RATES_KEY] = rates;
-			if (g[OLD_RATES_KEY]) g[OLD_RATES_KEY] = old;
 			rememberInto(g, channels);
 		}, { replace: [SUBS_KEY] });
 	}
@@ -159,5 +157,5 @@
 
 	const TIDY_KEYS = [RATES_KEY, FOLDERS_KEY, MUTE_KEY, NAMES_KEY];
 
-	globalThis.YTaqChannels = { getRate, setRate, clearRate, getSubs, setSubs, watch, watchNames, remember, label, tidy, TIDY_KEYS };
+	globalThis.YTaqChannels = { getRate, setRate, clearRate, getSubs, setSubs, watch, watchNames, remember, label, tidy, forgetUnused, TIDY_KEYS };
 })();

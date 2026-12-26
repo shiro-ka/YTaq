@@ -3,10 +3,9 @@
 
 	const KEY = 'ytaq_folders';
 	const HANDLES_KEY = 'ytaq_channel_handles';
-	const OLD_KEY = 'ytaq_channel_lists';
 	const ORIGIN = YTaqYouTube.ORIGIN;
 
-	YTaqStore.prime([KEY, HANDLES_KEY, OLD_KEY]);
+	YTaqStore.prime([KEY, HANDLES_KEY]);
 	const read = YTaqStore.get;
 
 	function empty() {
@@ -57,43 +56,11 @@
 		return pending.get(key);
 	}
 
-	async function migrate(old) {
-		const data = empty();
-		let lost = 0;
-		for (const list of old) {
-			const folder = { id: newId(), name: list.name, channels: [] };
-			for (const entry of list.channels || []) {
-				const raw = typeof entry === 'string' ? entry : entry.id;
-				const name = typeof entry === 'string' ? null : entry.name;
-				const id = raw.startsWith('UC') ? raw : await resolveChannel('/' + raw);
-				if (!id) { lost++; continue; }
-				if (!folder.channels.includes(id)) folder.channels.push(id);
-				if (name) data.channels[id] = { name };
-			}
-			data.folders.push(folder);
-		}
-		return { data, lost };
-	}
-
-	let migrating = null;
-
 	async function get() {
-		const got = await read([KEY, OLD_KEY]);
-		if (got[KEY]) return got[KEY];
-		if (!got[OLD_KEY]) return empty();
-		if (!migrating) {
-			migrating = migrate(got[OLD_KEY]).then(async ({ data, lost }) => {
-				await YTaqStore.set({ [KEY]: data }, { ifMissing: true });
-				if (lost) console.warn('[YTaq] folder migration: unresolved', lost, OLD_KEY);
-				else await YTaqStore.remove(OLD_KEY);
-				return (await read([KEY]))[KEY] || data;
-			});
-		}
-		return migrating;
+		return (await read([KEY]))[KEY] || empty();
 	}
 
-	async function update(fn) {
-		await get();
+	function update(fn) {
 		return YTaqStore.update(KEY, d => {
 			const data = d || empty();
 			fn(data);

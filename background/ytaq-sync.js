@@ -252,7 +252,9 @@
 		}
 	}
 
-	const start = () => ready.then(() => { if (on) queue(merge); });
-	browser.runtime.onStartup.addListener(start);
+	const start = () => ready.then(() => on && queue(merge));
+	browser.runtime.onStartup.addListener(() => start().then(() => {
+		if (!on || joined) return YTaqChannels.forgetUnused();
+	}).catch(e => console.warn('[YTaq] channels: names', e)));
 	browser.runtime.onInstalled.addListener(start);
 })();
