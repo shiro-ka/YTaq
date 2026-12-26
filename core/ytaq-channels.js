@@ -138,7 +138,7 @@
 				delete old[c.name];
 			}
 			g[SUBS_KEY] = { fetchedAt: Date.now(), account: account || null, channels };
-			g[RATES_KEY] = rates;
+			if (Object.keys(rates).length) g[RATES_KEY] = rates;
 			if (g[OLD_RATES_KEY]) g[OLD_RATES_KEY] = old;
 			rememberInto(g, channels);
 		}, { replace: [SUBS_KEY] });

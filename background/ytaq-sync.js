@@ -1,24 +1,31 @@
 (function () {
 	'use strict';
 
+	const M = YTaqMerge;
 	const ON = 'ytaq_sync_on';
 	const META = 'ytaq_sync_meta';
 	const STATUS = 'ytaq_sync_status';
-	const BASE = 'ytaq-sync-base';
-	const EARLIER = '@earlier';
+	const STAMPS = 'ytaq-sync-stamps';
+	const SHADOW = 'ytaq-sync-base';
+	const SEEN = 'ytaq-sync-seen';
 	const PIECE = 2000;
+	const SALTS = 97;
 	const PUSH_DELAY = 2000;
 
 	let on = false;
+	let joined = false;
 	let meta = {};
-	const applying = new Map();
+	let stamps = {};
+	let shadow = {};
+	let seen = {};
+	let failed = {};
 	const dirty = new Set();
 	let timer = 0;
-	let failed = {};
-	let base = {};
-	const ready = browser.storage.local.get([ON, META, STATUS, BASE]).then(r => {
+	const ready = browser.storage.local.get([ON, META, STATUS, STAMPS, SHADOW, SEEN]).then(r => {
 		meta = r[META] || {};
-		base = r[BASE] || {};
+		stamps = r[STAMPS] || {};
+		shadow = r[STAMPS] && r[SHADOW] || {};
+		seen = r[SEEN] || {};
 		on = !!r[ON];
 		failed = (r[STATUS] && r[STATUS].failed) || {};
 	});
@@ -42,63 +49,67 @@
 		await YTaqStore.set({ [STATUS]: { at: Date.now(), error: error || (first ? first.error : null), failed } }).catch(() => {});
 	}
 
-	async function saveMeta() {
-		await YTaqStore.set({ [META]: meta, [BASE]: base });
+	function save() {
+		return YTaqStore.set({ [META]: meta, [STAMPS]: stamps, [SHADOW]: shadow, [SEEN]: seen });
 	}
 
-	function parsed(json) {
-		if (json === undefined) return undefined;
-		try {
-			return JSON.parse(json);
-		} catch {
-			return undefined;
-		}
+	function recOf(json) {
+		return M.flatten(json === undefined ? undefined : JSON.parse(json));
 	}
 
-	function synced(key, json) {
-		if (json === undefined) {
-			delete base[key];
-			delete base[key + EARLIER];
-			return;
-		}
-		if (base[key] !== json) {
-			if (base[key] === undefined) delete base[key + EARLIER];
-			else base[key + EARLIER] = base[key];
-		}
-		base[key] = json;
+	function clock(least) {
+		return Math.max(Date.now(), least + 1);
 	}
 
-	async function remoteJson(keys, heads) {
-		const want = [];
-		for (const key of keys) for (let i = 0; i < ((heads[key] || {}).n || 0); i++) want.push(key + '#' + i);
-		const parts = want.length ? await browser.storage.sync.get(want) : {};
-		const out = {};
-		for (const key of keys) {
-			const head = heads[key];
-			if (!head || head.gone) continue;
-			let json = '';
-			for (let i = 0; i < head.n; i++) json += parts[key + '#' + i] ?? '';
-			out[key] = json;
+	function allAt(rec, t) {
+		return { at: Object.fromEntries([...rec.keys()].map(p => [p, t])), gone: {} };
+	}
+
+	function note(key, value) {
+		const json = value === undefined ? undefined : JSON.stringify(value);
+		const rec = M.flatten(value);
+		if (!stamps[key]) {
+			stamps[key] = allAt(rec, meta[key] || 0);
+			shadow[key] = json;
+			return { rec, stamps: stamps[key], fresh: true };
 		}
+		if (json !== shadow[key]) {
+			const next = M.restamp(stamps[key], recOf(shadow[key]), rec, clock(M.newestOf(stamps[key])));
+			if (next !== stamps[key]) meta[key] = M.newestOf(next);
+			stamps[key] = next;
+			shadow[key] = json;
+		}
+		return { rec, stamps: stamps[key] };
+	}
+
+	function join(got, key, n) {
+		let out = '';
+		for (let i = 0; i < n; i++) out += got[key + i] ?? '';
 		return out;
 	}
 
-	async function mixIn(key, json) {
-		const theirs = parsed(json);
-		if (theirs === undefined) return;
-		const mine = (await browser.storage.local.get(key))[key];
-		const from = JSON.stringify(mine) === base[key] ? base[key + EARLIER] : base[key];
-		if (from !== undefined) await YTaqStore.write([{ key, base: parsed(from), mine: theirs, keep: true }]);
-		synced(key, json);
-		meta[key] = Math.max(Date.now(), (meta[key] || 0) + 1);
-		dirty.add(key);
-		schedule();
+	function remoteOf(got, key) {
+		const head = got[key];
+		if (!head) return null;
+		const json = head.gone ? undefined : join(got, key + '#', head.n);
+		try {
+			const times = head.s ? join(got, key + '#s', head.s) : '';
+			if (head.s && hash((json || '') + times) !== head.h) return { head, broken: true };
+			const rec = recOf(json);
+			if (head.s) return { head, json, rec, stamps: M.unpack(rec, times), stamped: true };
+			const before = seen[key] === undefined ? null : recOf(seen[key]);
+			const own = allAt(rec, head.t);
+			if (before) for (const [path, r] of rec) if (before.has(path) && before.get(path).leaf === r.leaf) delete own.at[path];
+			return { head, json, rec, stamps: own };
+		} catch {
+			return { head, broken: true };
+		}
 	}
 
-	function pieces(json) {
+	function cut(json, size) {
 		const out = [];
 		for (let i = 0; i < json.length;) {
-			let end = Math.min(i + PIECE, json.length);
+			let end = Math.min(i + size, json.length);
 			const last = json.charCodeAt(end - 1);
 			if (end < json.length && last >= 0xD800 && last <= 0xDBFF) end--;
 			out.push(json.slice(i, end));
@@ -107,80 +118,85 @@
 		return out;
 	}
 
-	async function push(keys) {
-		const values = await browser.storage.local.get(keys);
-		const heads = await browser.storage.sync.get(keys);
-		const remote = await remoteJson(keys, heads);
+	function pieces(json, salt) {
+		return cut(json + ' '.repeat(salt), PIECE - salt * 3);
+	}
+
+	function hash(text) {
+		let h = 0x811c9dc5;
+		for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+		return (h >>> 0).toString(36);
+	}
+
+	function same(a, b) {
+		const now = Date.now();
+		return M.sameRec(a.rec, b.rec) && M.pack(a.rec, a.stamps, now) === M.pack(b.rec, b.stamps, now);
+	}
+
+	async function settle(keys) {
+		const got = await browser.storage.sync.get(null);
+		const local = await browser.storage.local.get(keys);
+		const ops = [];
+		const undo = [];
+		const up = [];
 		for (const key of keys) {
-			if (base[key] !== undefined && remote[key] !== base[key] && parsed(remote[key]) !== undefined) {
-				if (heads[key].t > (meta[key] || 0)) await pull([key]);
-				else await mixIn(key, remote[key]);
+			const mine = note(key, local[key]);
+			const theirs = remoteOf(got, key);
+			if (!theirs || theirs.broken) {
+				if (mine.rec.size || Object.keys(mine.stamps.gone).length) up.push(key);
+				else if (theirs) failed[key] = { error: '受け取った中身が壊れていました（' + key + '）', up: false };
 				continue;
 			}
-			const t = meta[key] || Date.now();
-			meta[key] = t;
-			const old = heads[key];
-			const write = {};
-			const json = key in values ? JSON.stringify(values[key]) : undefined;
-			if (json === undefined) {
-				write[key] = { t, n: 0, gone: true };
-			} else {
-				const parts = pieces(json);
-				write[key] = { t, n: parts.length };
-				parts.forEach((p, i) => { write[key + '#' + i] = p; });
+			if (mine.fresh) {
+				const now = clock(M.newestOf(theirs.stamps));
+				for (const path of Object.keys(theirs.stamps.gone)) if (mine.rec.has(path)) mine.stamps.at[path] = now;
 			}
-			const drop = [];
-			if (old && old.n > write[key].n) for (let i = write[key].n; i < old.n; i++) drop.push(key + '#' + i);
+			const mixed = M.merge(mine, theirs, Date.now());
+			seen[key] = theirs.json;
+			if (failed[key] && !failed[key].up) delete failed[key];
+			if (!theirs.stamped || !same(mixed, theirs)) up.push(key);
+			undo.push([key, stamps[key], shadow[key]]);
+			stamps[key] = mixed.stamps;
+			if (M.sameRec(mixed.rec, mine.rec)) continue;
+			const value = M.build(mixed.rec);
+			shadow[key] = value === undefined ? undefined : JSON.stringify(value);
+			ops.push(value === undefined ? { key, remove: true } : local[key] === undefined ? { key, value } : { key, base: local[key], mine: value });
+		}
+		try {
+			if (ops.length) await YTaqStore.write(ops);
+		} catch (e) {
+			for (const [key, was, json] of undo) { stamps[key] = was; shadow[key] = json; }
+			throw e;
+		}
+		if (up.length) await push(up, got);
+		await save();
+		await status();
+	}
+
+	async function push(keys, got) {
+		for (const key of keys) {
+			const rec = recOf(shadow[key]);
+			const value = M.build(rec);
+			const json = value === undefined ? undefined : JSON.stringify(value);
+			const old = got[key];
+			const t = Math.max(Date.now(), M.newestOf(stamps[key]), (old ? old.t : 0) + 1);
+			const salt = Math.floor(Math.random() * SALTS);
+			const body = json === undefined ? [] : pieces(json, salt);
+			const times = pieces(M.pack(rec, stamps[key], Date.now()), salt);
+			const write = { [key]: { t, n: body.length, ...(json === undefined ? { gone: true } : {}), s: times.length, h: hash(body.join('') + times.join('')) } };
+			body.forEach((p, i) => { write[key + '#' + i] = p; });
+			times.forEach((p, i) => { write[key + '#s' + i] = p; });
+			const drop = Object.keys(got).filter(k => k.startsWith(key + '#') && !(k in write));
 			try {
 				await browser.storage.sync.set(write);
 				if (drop.length) await browser.storage.sync.remove(drop);
-				synced(key, json);
+				seen[key] = json;
+				meta[key] = t;
 				delete failed[key];
 			} catch (e) {
 				failed[key] = { error: message(e), up: true };
 			}
 		}
-		await saveMeta();
-		await status();
-	}
-
-	async function pull(keys) {
-		const heads = await browser.storage.sync.get(keys);
-		const remote = await remoteJson(keys, heads);
-		const ops = [];
-		const took = {};
-		for (const key of keys) {
-			const head = heads[key];
-			if (!head) continue;
-			if (!(head.t > (meta[key] || 0))) {
-				if (base[key] !== undefined && remote[key] !== undefined && remote[key] !== base[key]) await mixIn(key, remote[key]);
-				continue;
-			}
-			if (head.gone) {
-				applying.set(key, null);
-				ops.push({ key, remove: true });
-				synced(key, undefined);
-			} else {
-				const json = remote[key];
-				let value;
-				try {
-					value = JSON.parse(json);
-				} catch {
-					failed[key] = { error: '受け取った中身が壊れていました（' + key + '）', up: false };
-					continue;
-				}
-				applying.set(key, json);
-				const was = parsed(base[key]);
-				ops.push(was === undefined ? { key, value } : { key, base: was, mine: value });
-				synced(key, json);
-			}
-			if (failed[key] && !failed[key].up) delete failed[key];
-			took[key] = head.t;
-		}
-		if (ops.length) await YTaqStore.write(ops);
-		Object.assign(meta, took);
-		await saveMeta();
-		await status();
 	}
 
 	async function merge() {
@@ -188,18 +204,25 @@
 		const remote = await browser.storage.sync.get(null);
 		const stale = Object.keys(remote).filter(k => k.startsWith('ytaq_') && !syncable(k.split('#')[0]));
 		if (stale.length) await browser.storage.sync.remove(stale);
-		const keys = new Set([...Object.keys(all), ...Object.keys(remote)].filter(syncable));
-		const up = [];
-		const down = [];
+		await settle([...new Set([...Object.keys(all), ...Object.keys(remote), ...Object.keys(stamps)].filter(syncable))]);
+		joined = true;
+	}
+
+	async function follow(keys) {
+		const local = await browser.storage.local.get(keys);
+		const known = joined || Object.keys(stamps).length > 0;
+		let touched = false;
 		for (const key of keys) {
-			const mine = meta[key] || 0;
-			const theirs = remote[key] ? remote[key].t : 0;
-			if (theirs > mine) down.push(key);
-			else if (key in all && (mine > theirs || !remote[key])) up.push(key);
+			const json = shadow[key];
+			if (known) {
+				stamps[key] = stamps[key] || M.blank();
+				note(key, local[key]);
+			} else meta[key] = clock(meta[key] || 0);
+			if (!known || shadow[key] !== json) { touched = true; dirty.add(key); }
 		}
-		if (down.length) await pull(down);
-		if (up.length) await push(up);
-		if (!down.length && !up.length) await status();
+		if (!touched) return;
+		await save();
+		if (on) schedule();
 	}
 
 	function schedule() {
@@ -207,7 +230,7 @@
 		timer = setTimeout(() => {
 			const keys = [...new Set([...dirty, ...Object.keys(failed).filter(k => failed[k].up)])];
 			dirty.clear();
-			if (keys.length) queue(() => push(keys));
+			if (keys.length) queue(() => settle(keys));
 		}, PUSH_DELAY);
 	}
 
@@ -221,23 +244,11 @@
 			if (on) queue(merge);
 		}
 		if (area === 'local') {
-			let touched = false;
-			for (const [key, change] of Object.entries(changes)) {
-				if (!syncable(key)) continue;
-				const json = 'newValue' in change ? JSON.stringify(change.newValue) : null;
-				const pulled = applying.get(key);
-				applying.delete(key);
-				if (json === pulled || json === ('oldValue' in change ? JSON.stringify(change.oldValue) : null)) continue;
-				meta[key] = Math.max(Date.now(), (meta[key] || 0) + 1);
-				if (on) dirty.add(key);
-				touched = true;
-			}
-			if (!touched) return;
-			saveMeta().catch(() => {});
-			if (on) schedule();
+			const keys = Object.keys(changes).filter(k => syncable(k) && JSON.stringify(changes[k].newValue) !== JSON.stringify(changes[k].oldValue));
+			if (keys.length) queue(() => follow(keys));
 		} else if (on && area === 'sync') {
 			const keys = [...new Set(Object.keys(changes).map(k => k.split('#')[0]))].filter(syncable);
-			if (keys.length) queue(() => pull(keys));
+			if (keys.length) queue(() => settle(keys));
 		}
 	}
 

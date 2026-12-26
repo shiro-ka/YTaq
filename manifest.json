@@ -39,6 +39,7 @@
       "background/ytaq-embed-referer.js",
       "background/ytaq-thumbnail-replace.js",
       "background/ytaq-feed.js",
+      "background/ytaq-merge.js",
       "background/ytaq-sync.js"
     ]
   },
