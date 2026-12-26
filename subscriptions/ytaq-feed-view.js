@@ -689,6 +689,7 @@
 	}
 
 	YTaq.ready(() => {
+		for (const left of document.querySelectorAll('.ytaq-feed-root, .ytaq-feed-toggle')) left.remove();
 		apply();
 		YTaq.onNavigate(apply);
 		YTaq.onMutation(() => {

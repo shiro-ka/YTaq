@@ -111,7 +111,8 @@
         "mute/ytaq-mute-buttons.js",
         "mute/ytaq-mute.js",
         "loading/ytaq-spinner.js",
-        "loading/ytaq-loading.js"
+        "loading/ytaq-loading.js",
+        "core/ytaq-start.js"
       ],
       "css": [
         "ytaq-palette.css",

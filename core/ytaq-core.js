@@ -108,9 +108,10 @@
 
 	const readyCallbacks = [];
 	let isReady = false;
+	let loaded = false;
 
 	function runReady() {
-		if (isReady) return;
+		if (isReady || !loaded || !document.body) return;
 		isReady = true;
 		ensureObserver();
 		while (readyCallbacks.length) safe(readyCallbacks.shift());
@@ -157,6 +158,11 @@
 		clockSeconds(text) {
 			if (!/^\d+(:\d{1,2}){1,2}$/.test(text || '')) return null;
 			return text.split(':').reduce((sum, n) => sum * 60 + Number(n), 0);
+		},
+
+		start() {
+			loaded = true;
+			runReady();
 		},
 
 		ready(cb) {
@@ -207,9 +213,7 @@
 
 	window.YTaq = YTaq;
 
-	if (document.body) {
-		runReady();
-	} else {
+	if (!document.body) {
 		document.addEventListener('DOMContentLoaded', runReady, { once: true });
 		new MutationObserver(function (_, obs) {
 			if (!document.body) return;
