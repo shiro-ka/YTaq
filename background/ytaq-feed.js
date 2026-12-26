@@ -11,6 +11,7 @@
 	const DETAILS_FIRST = 30;
 	const REQUEST_GAP_MS = 300;
 	const RECHECK_MS = 30 * 60 * 1000;
+	const FAILS_IN_A_ROW = 3;
 	const SHORTS_MAX_SECONDS = 180;
 	const INTERVAL_MS = 30 * 60 * 1000;
 	const MIN_GAP_MS = 2 * 60 * 1000;
@@ -130,11 +131,9 @@
 			unsettled: !json.videoDetails || upcoming || !!(mf.liveBroadcastDetails && mf.liveBroadcastDetails.isLiveNow),
 			members: !!(offer && offer.offerId === 'sponsors_only_video'),
 			seconds,
-			live,
 			upcoming,
 			liveNow: !!(mf.liveBroadcastDetails && mf.liveBroadcastDetails.isLiveNow),
 			short,
-			category: mf.category || null,
 			published: Date.parse(start || mf.publishDate || '') || null
 		};
 	}
@@ -182,7 +181,9 @@
 		feed.channels[channelId] = { fetchedAt: Date.now(), newest };
 	}
 
-	function needsDetail(d) {
+	function needsDetail(v) {
+		if (v.missed && Date.now() - v.missed < RECHECK_MS) return false;
+		const d = v.detail;
 		if (!d || !('members' in d)) return true;
 		const unsettled = 'unsettled' in d ? d.unsettled : d.upcoming || d.liveNow;
 		return !!unsettled && Date.now() - (d.checkedAt || 0) > RECHECK_MS;
@@ -194,7 +195,7 @@
 		for (const id of Object.keys(feed.videos)) (byChannel[feed.videos[id].channel] = byChannel[feed.videos[id].channel] || []).push(id);
 		const time = id => feed.videos[id].published || 0;
 		for (const ids of Object.values(byChannel)) ids.sort((a, b) => time(b) - time(a)).forEach((id, i) => { rank[id] = i; });
-		const ids = Object.keys(feed.videos).filter(id => needsDetail(feed.videos[id].detail));
+		const ids = Object.keys(feed.videos).filter(id => needsDetail(feed.videos[id]));
 		ids.sort((a, b) => (rank[a] >= DETAILS_FIRST) - (rank[b] >= DETAILS_FIRST) || time(b) - time(a));
 		return { ids, first: ids.filter(id => rank[id] < DETAILS_FIRST).length };
 	}
@@ -202,15 +203,22 @@
 	async function fillDetails(feed) {
 		const queue = detailQueue(feed);
 		const todo = queue.ids.slice(0, DETAILS_PER_RUN);
+		let failed = [];
 		for (const id of todo) {
 			await new Promise(ok => setTimeout(ok, REQUEST_GAP_MS));
 			try {
 				const d = await details(id);
 				const v = feed.videos[id];
 				v.detail = d;
+				delete v.missed;
+				failed = [];
 				if (!v.published && d.published) v.published = d.published;
 			} catch (e) {
 				console.warn('[YTaq feed] details', id, e.message);
+				feed.videos[id].missed = Date.now();
+				failed.push(id);
+				if (failed.length < FAILS_IN_A_ROW) continue;
+				for (const x of failed) delete feed.videos[x].missed;
 				return false;
 			}
 		}

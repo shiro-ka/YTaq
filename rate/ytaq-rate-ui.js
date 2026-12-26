@@ -22,14 +22,21 @@
 		return document.querySelector('video');
 	}
 
-	async function addSpeedControls() {
+	let settings = YTaqSettings.defaults('playbackrate');
+
+	function showSteps() {
+		for (const b of document.querySelectorAll('.ytaq-rate-minus')) b.title = `再生速度を下げる（-${settings.speedStep}）`;
+		for (const b of document.querySelectorAll('.ytaq-rate-plus')) b.title = `再生速度を上げる（+${settings.speedStep}）`;
+	}
+
+	YTaqSettings.watch('playbackrate', v => {
+		settings = v;
+		showSteps();
+	});
+
+	function addSpeedControls() {
 		const rightControls = document.querySelector('.ytp-right-controls');
 		if (!rightControls) return;
-		if (document.querySelector('.ytaq-rate-controls')) return;
-
-		const settings = await YTaqSettings.get('playbackrate');
-		const { speedStep, speedPresets } = settings;
-
 		if (document.querySelector('.ytaq-rate-controls')) return;
 
 		const container = document.createElement('div');
@@ -52,6 +59,7 @@
 		}
 
 		display.addEventListener('click', () => setRate(current => {
+			const { speedPresets } = settings;
 			const i = speedPresets.findIndex(s => Math.abs(s - current) < 0.01);
 			return speedPresets[(i + 1) % speedPresets.length];
 		}));
@@ -59,14 +67,12 @@
 		const minus = document.createElement('button');
 		minus.className = 'ytaq-rate-minus ytp-button';
 		minus.textContent = '−';
-		minus.title = `再生速度を下げる（-${speedStep}）`;
-		minus.addEventListener('click', () => setRate(c => Math.max(0.25, c - speedStep)));
+		minus.addEventListener('click', () => setRate(c => Math.max(0.25, c - settings.speedStep)));
 
 		const plus = document.createElement('button');
 		plus.className = 'ytaq-rate-plus ytp-button';
 		plus.textContent = '＋';
-		plus.title = `再生速度を上げる（+${speedStep}）`;
-		plus.addEventListener('click', () => setRate(c => Math.min(16.0, c + speedStep)));
+		plus.addEventListener('click', () => setRate(c => Math.min(16.0, c + settings.speedStep)));
 
 		container.append(minus, display, plus);
 
@@ -77,6 +83,7 @@
 			rightControls.insertBefore(container, rightControls.firstChild);
 		}
 
+		showSteps();
 		const v = video();
 		if (v) {
 			v.addEventListener('ratechange', updateDisplay);

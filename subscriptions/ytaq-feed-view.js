@@ -66,7 +66,7 @@
 		if (!thumb) return;
 		let bar = thumb.querySelector('.ytaq-feed-progress');
 		const seconds = Number(a.dataset.seconds);
-		const at = resume[id] || 0;
+		const at = resumeOn && resume[id] || 0;
 		const width = percent || (at && seconds ? at / seconds * 100 : 0);
 		if (!width) {
 			if (bar) bar.remove();
@@ -115,7 +115,7 @@
 			if (current !== resumeRun) return;
 			const out = {};
 			collectResume(json, out);
-			resume = resumeOn ? out : {};
+			resume = out;
 			watched = collectWatched(json);
 			resumeAt = Date.now();
 			for (const a of root.querySelectorAll('a.ytaq-feed-item')) showResume(a);
@@ -475,7 +475,8 @@
 		if (!feed || folder.channels.some(id => !feed.channels[id])) return null;
 		const ids = new Set(folder.channels);
 		const own = Object.values(feed.videos).filter(v => ids.has(v.channel));
-		if (own.some(v => !v.published)) return null;
+		if (own.some(v => !v.detail && !v.missed)) return null;
+		if (own.some(v => v.missed)) return empty('動画を読み込めませんでした');
 		if (own.length) return empty('Shorts のほかに動画はありません');
 		if (folder.channels.every(id => feed.channels[id].failed)) return empty('動画を読み込めませんでした');
 		return empty('動画はありません');
