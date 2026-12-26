@@ -38,20 +38,19 @@
 	async function addChannel(c) {
 		const entry = await fill(c);
 		if (!entry.id && !entry.handle) return;
-		const v = await YTaqSettings.get('mute');
-		if (v.channels.some(x => sameChannel(x, entry))) return;
 		const stored = {};
 		if (entry.id) stored.id = entry.id;
 		if (entry.handle) stored.handle = entry.handle;
-		v.channels.push(stored);
-		await YTaqSettings.set('mute', v);
+		await YTaqSettings.update('mute', v => {
+			if (!v.channels.some(x => sameChannel(x, entry))) v.channels.push(stored);
+		});
 		await YTaqChannels.remember([entry]);
 	}
 
 	async function removeChannel(c) {
-		const v = await YTaqSettings.get('mute');
-		v.channels = v.channels.filter(x => !sameChannel(x, c));
-		await YTaqSettings.set('mute', v);
+		await YTaqSettings.update('mute', v => {
+			v.channels = v.channels.filter(x => !sameChannel(x, c));
+		});
 	}
 
 	function toggleChannel(c) {

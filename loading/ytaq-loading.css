@@ -1,0 +1,8 @@
+html[data-ytaq-theme] :is(#home-page-skeleton, #home-container-skeleton, #home-chips, .masthead-skeleton-icon) {
+  visibility: hidden !important;
+}
+
+html.ytaq-loading ytd-page-manager {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

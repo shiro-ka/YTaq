@@ -81,7 +81,12 @@
 		clearTimeout(saveTimer);
 		saveTimer = setTimeout(() => {
 			while (owners.size > OWNERS_MAX) owners.delete(owners.keys().next().value);
-			YTaqStore.set({ [OWNERS_KEY]: Object.fromEntries(owners) });
+			YTaqStore.update(OWNERS_KEY, cur => {
+				const all = Object.assign({}, cur || {}, Object.fromEntries(owners));
+				const keys = Object.keys(all);
+				for (const k of keys.slice(0, Math.max(0, keys.length - OWNERS_MAX))) delete all[k];
+				return all;
+			});
 		}, 2000);
 	}
 

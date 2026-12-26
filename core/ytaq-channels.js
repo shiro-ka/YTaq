@@ -11,7 +11,6 @@
 
 	YTaqStore.prime([RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY, OLD_RATES_KEY]);
 	const read = YTaqStore.get;
-	const write = YTaqStore.set;
 
 	function referenced(got) {
 		const ids = new Set(Object.keys(got[RATES_KEY] || {}));
@@ -35,9 +34,10 @@
 	}
 
 	async function tidy() {
-		const keys = [RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY, HANDLES_KEY];
-		const got = await read(keys);
-		const before = Object.fromEntries(keys.map(k => [k, JSON.stringify(got[k])]));
+		await YTaqStore.edit([RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY, HANDLES_KEY], got => tidyInto(got));
+	}
+
+	function tidyInto(got) {
 		const names = got[NAMES_KEY] || {};
 		let named = false;
 
@@ -71,23 +71,22 @@
 		}
 
 		if (named) got[NAMES_KEY] = names;
-
-		const changed = {};
-		for (const k of [RATES_KEY, NAMES_KEY, FOLDERS_KEY, MUTE_KEY]) {
-			if (got[k] !== undefined && JSON.stringify(got[k]) !== before[k]) changed[k] = got[k];
-		}
-		if (Object.keys(changed).length) await write(changed);
 	}
 
-	async function remember(list) {
-		const got = await read([NAMES_KEY, RATES_KEY, FOLDERS_KEY, MUTE_KEY]);
+	function rememberInto(got, list) {
 		const names = got[NAMES_KEY] || {};
 		const used = referenced(got);
 		let changed = false;
 		for (const c of list) {
 			if (c && c.id && used.has(c.id) && (c.name || c.handle)) changed = put(names, c.id, c.name, c.handle) || changed;
 		}
-		if (changed) await write({ [NAMES_KEY]: names });
+		if (changed) got[NAMES_KEY] = names;
+	}
+
+	const NAME_KEYS = [NAMES_KEY, RATES_KEY, FOLDERS_KEY, MUTE_KEY];
+
+	async function remember(list) {
+		await YTaqStore.edit(NAME_KEYS, got => rememberInto(got, list));
 	}
 
 	function label(names, id, handle) {
@@ -105,24 +104,25 @@
 		const old = got[OLD_RATES_KEY] || {};
 		if (!old[name]) return null;
 		const rate = old[name];
-		rates[id] = { rate };
-		delete old[name];
-		await write({ [RATES_KEY]: rates, [OLD_RATES_KEY]: old });
-		await remember([{ id, name }]);
+		await YTaqStore.edit([OLD_RATES_KEY, ...NAME_KEYS], g => {
+			g[RATES_KEY] = Object.assign(g[RATES_KEY] || {}, { [id]: { rate } });
+			if (g[OLD_RATES_KEY]) delete g[OLD_RATES_KEY][name];
+			rememberInto(g, [{ id, name }]);
+		});
 		return rate;
 	}
 
 	async function setRate(id, name, rate) {
-		const rates = (await read([RATES_KEY]))[RATES_KEY] || {};
-		rates[id] = { rate };
-		await write({ [RATES_KEY]: rates });
-		await remember([{ id, name }]);
+		await YTaqStore.edit(NAME_KEYS, g => {
+			g[RATES_KEY] = Object.assign(g[RATES_KEY] || {}, { [id]: { rate } });
+			rememberInto(g, [{ id, name }]);
+		});
 	}
 
 	async function clearRate(id) {
-		const rates = (await read([RATES_KEY]))[RATES_KEY] || {};
-		delete rates[id];
-		await write({ [RATES_KEY]: rates });
+		await YTaqStore.update(RATES_KEY, rates => {
+			if (rates) delete rates[id];
+		});
 	}
 
 	async function getSubs() {
@@ -130,15 +130,18 @@
 	}
 
 	async function setSubs(channels, account) {
-		const got = await read([RATES_KEY, OLD_RATES_KEY]);
-		const rates = got[RATES_KEY] || {};
-		const old = got[OLD_RATES_KEY] || {};
-		for (const c of channels) {
-			if (old[c.name] && !rates[c.id]) rates[c.id] = { rate: old[c.name] };
-			delete old[c.name];
-		}
-		await write({ [SUBS_KEY]: { fetchedAt: Date.now(), account: account || null, channels }, [RATES_KEY]: rates, [OLD_RATES_KEY]: old });
-		await remember(channels);
+		await YTaqStore.edit([SUBS_KEY, OLD_RATES_KEY, ...NAME_KEYS], g => {
+			const rates = g[RATES_KEY] || {};
+			const old = g[OLD_RATES_KEY] || {};
+			for (const c of channels) {
+				if (old[c.name] && !rates[c.id]) rates[c.id] = { rate: old[c.name] };
+				delete old[c.name];
+			}
+			g[SUBS_KEY] = { fetchedAt: Date.now(), account: account || null, channels };
+			g[RATES_KEY] = rates;
+			if (g[OLD_RATES_KEY]) g[OLD_RATES_KEY] = old;
+			rememberInto(g, channels);
+		}, { replace: [SUBS_KEY] });
 	}
 
 	async function watch(cb) {

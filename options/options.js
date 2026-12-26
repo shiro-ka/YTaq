@@ -322,6 +322,7 @@
 		}
 	};
 
+	const FAILED = '保存できませんでした';
 	let toastTimer = 0;
 	function toast(text, tone) {
 		const el = $('status');
@@ -373,50 +374,25 @@
 			}
 		}
 		let changed = false;
+		let broken = false;
 		for (const [n, value] of Object.entries(values)) {
 			if (skip.has(n)) continue;
 			const json = JSON.stringify(value);
 			if (saved[n] === json) continue;
-			const next = merge3(saved[n] === undefined ? undefined : JSON.parse(saved[n]), value, await S.get(n));
+			const before = saved[n];
 			saved[n] = json;
-			await S.set(n, next);
-			changed = true;
-		}
-		if (changed) toast('保存しました', 'success');
-		await refresh();
-	}
-
-	function plainObject(v) {
-		return !!v && typeof v === 'object' && !Array.isArray(v);
-	}
-
-	function same(a, b) {
-		return JSON.stringify(a) === JSON.stringify(b);
-	}
-
-	function itemId(v) {
-		return JSON.stringify(plainObject(v) && v.id ? v.id : v);
-	}
-
-	function merge3(base, mine, theirs) {
-		if (same(base, mine)) return theirs;
-		if (same(base, theirs) || same(mine, theirs)) return mine;
-		if (Array.isArray(base) && Array.isArray(mine) && Array.isArray(theirs)) {
-			const had = new Set(base.map(itemId));
-			const kept = new Set(mine.map(itemId));
-			const there = new Set(theirs.map(itemId));
-			return [...theirs.filter(v => !had.has(itemId(v)) || kept.has(itemId(v))), ...mine.filter(v => !had.has(itemId(v)) && !there.has(itemId(v)))];
-		}
-		if (plainObject(base) && plainObject(mine) && plainObject(theirs)) {
-			const out = { ...theirs };
-			for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
-				const v = merge3(base[k], mine[k], theirs[k]);
-				if (v === undefined) delete out[k];
-				else out[k] = v;
+			try {
+				await S.merge(n, before === undefined ? undefined : JSON.parse(before), value);
+				changed = true;
+			} catch {
+				saved[n] = before;
+				broken = true;
 			}
-			return out;
 		}
-		return mine;
+		if (broken) toast(FAILED, 'error');
+		else if (changed) toast('保存しました', 'success');
+		if (broken && !typing()) await loadAll();
+		else await refresh();
 	}
 
 	function typing() {
@@ -448,7 +424,11 @@
 	}
 
 	async function resetPage(page) {
-		await S.reset((page.dataset.reset || '').split(/\s+/).filter(Boolean));
+		try {
+			await S.reset((page.dataset.reset || '').split(/\s+/).filter(Boolean));
+		} catch {
+			return toast(FAILED, 'error');
+		}
 		await loadAll();
 		toast('既定に戻しました', 'success');
 	}
@@ -627,8 +607,7 @@
 		const shortsBox = document.querySelector('.ytaq-feed-shorts');
 		S.watch('feedShorts', v => { shortsBox.checked = !!v; });
 		shortsBox.addEventListener('change', async () => {
-			await S.set('feedShorts', shortsBox.checked);
-			toast('保存しました', 'success');
+			await S.set('feedShorts', shortsBox.checked).then(() => toast('保存しました', 'success'), () => toast(FAILED, 'error'));
 		});
 	});
 
@@ -666,8 +645,11 @@
 			}
 			const incoming = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => S.exported(k)));
 			if (!confirm('今の設定・フォルダ・隠すコンテンツ・速度を、このファイルの中身に入れ替えます。')) return;
-			await YTaqStore.remove(backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
-			await YTaqStore.set(incoming);
+			try {
+				await YTaqStore.replace(incoming, backupKeys(await YTaqStore.all()).filter(k => !(k in incoming)));
+			} catch {
+				return toast('読み込めませんでした。設定は前のままです', 'error');
+			}
 			location.reload();
 		});
 	}
@@ -689,8 +671,8 @@
 		read();
 		YTaqStore.on(keys, read);
 		box.addEventListener('change', () => {
-			YTaqStore.set({ ytaq_sync_on: box.checked });
-			toast(box.checked ? '同期を始めます' : '同期を止めました', 'success');
+			const text = box.checked ? '同期を始めます' : '同期を止めました';
+			YTaqStore.set({ ytaq_sync_on: box.checked }).then(() => toast(text, 'success'), () => toast(FAILED, 'error'));
 		});
 	}
 

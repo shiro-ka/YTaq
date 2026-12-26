@@ -20,6 +20,8 @@
 
 	const root = document.createElement('div');
 	root.className = 'ytaq-feed-root';
+	const board = document.createElement('div');
+	board.className = 'ytaq-feed-columns';
 
 	const toggle = document.createElement('button');
 	toggle.className = 'ytaq-feed-toggle';
@@ -122,51 +124,100 @@
 		}
 	}
 
-	function item(id, v) {
+	function body(v) {
 		const d = v.detail || {};
-		const a = el('a', 'ytaq-feed-item');
-		a.dataset.video = id;
-		if (d.seconds) a.dataset.seconds = d.seconds;
-		if (v.channel) a.dataset.channel = v.channel;
-		if (d.members) a.dataset.members = '1';
-
-		const thumb = el('div', 'ytaq-feed-thumb');
-		const img = el('img');
-		img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
-		img.alt = '';
-		img.loading = 'lazy';
-		thumb.append(img);
-		if (d.seconds && !d.upcoming) thumb.append(el('span', 'ytaq-feed-duration', duration(d.seconds)));
-
-		const body = el('div', 'ytaq-feed-body');
-		body.append(el('span', 'ytaq-feed-title', v.title));
+		const box = el('div', 'ytaq-feed-body');
+		box.append(el('span', 'ytaq-feed-title', v.title));
 		const name = v.channelName || (names[v.channel] || {}).name;
-		if (name) body.append(el('span', 'ytaq-feed-channel', name));
+		if (name) box.append(el('span', 'ytaq-feed-channel', name));
 
 		const meta = el('span', 'ytaq-feed-meta');
 		if (d.upcoming) meta.append(el('span', 'ytaq-feed-badge ytaq-feed-badge-upcoming', '配信予定'), document.createTextNode(dtf.format(d.published || v.published)));
 		else if (d.liveNow) meta.append(el('span', 'ytaq-feed-badge ytaq-feed-badge-live', 'ライブ'));
 		else meta.append(document.createTextNode(v.agoText || ago(v.published)));
 		if (d.short) meta.append(el('span', 'ytaq-feed-badge', 'Shorts'));
-		body.append(meta);
+		box.append(meta);
+		return box;
+	}
 
-		a.append(thumb, body);
+	const drawn = new WeakMap();
+
+	function fillItem(a, v) {
+		const d = v.detail || {};
+		const next = body(v);
+		const key = [next.innerHTML, d.seconds, !!d.upcoming, v.channel, !!d.members].join('|');
+		if (drawn.get(a) === key) return;
+		drawn.set(a, key);
+		const set = (name, value) => {
+			if (value) a.dataset[name] = value;
+			else delete a.dataset[name];
+		};
+		set('seconds', d.seconds);
+		set('channel', v.channel);
+		set('members', d.members ? '1' : '');
+
+		const thumb = a.querySelector('.ytaq-feed-thumb');
+		const old = thumb.querySelector('.ytaq-feed-duration');
+		if (old) old.remove();
+		if (d.seconds && !d.upcoming) thumb.append(el('span', 'ytaq-feed-duration', duration(d.seconds)));
+		const before = a.querySelector('.ytaq-feed-body');
+		if (before) before.replaceWith(next);
+		else a.append(next);
 		showResume(a);
+	}
+
+	function item(id, v) {
+		const a = el('a', 'ytaq-feed-item');
+		a.dataset.video = id;
+		const thumb = el('div', 'ytaq-feed-thumb');
+		const img = el('img');
+		img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+		img.alt = '';
+		img.loading = 'lazy';
+		thumb.append(img);
+		a.append(thumb);
+		fillItem(a, v);
 		return a;
 	}
 
-	function rename(folder, head) {
+	function itemsIn(list) {
+		return [...list.querySelectorAll('.ytaq-feed-item')];
+	}
+
+	function fillList(list, entries, note) {
+		const old = new Map(itemsIn(list).map(a => [a.dataset.video, a]));
+		if (!entries.length) {
+			const p = note();
+			window.YTaqSpinner.busy(list.parentElement, !p);
+			if (!p) list.replaceChildren();
+			else if (list.childElementCount !== 1 || list.firstElementChild.outerHTML !== p.outerHTML) list.replaceChildren(p);
+			return;
+		}
+		const keep = new Set(entries.map(e => e.id));
+		for (const child of [...list.children]) if (!keep.has(child.dataset.video)) child.remove();
+		let at = list.firstElementChild;
+		for (const e of entries) {
+			let a = old.get(e.id);
+			if (a) fillItem(a, e.v);
+			else a = item(e.id, e.v);
+			if (a === at) at = at.nextElementSibling;
+			else list.insertBefore(a, at);
+		}
+		window.YTaqSpinner.busy(list.parentElement, false);
+		window.YTaqMuteShared.judge(itemsIn(list));
+	}
+
+	function rename(head, label, now, saveName) {
 		const input = el('input', 'ytaq-feed-rename');
-		input.setAttribute('aria-label', 'フォルダの名前');
-		input.value = folder.name;
+		input.setAttribute('aria-label', label);
+		input.value = now;
 		let done = false;
 		const commit = save => {
 			if (done) return;
 			done = true;
 			input.blur();
 			const name = input.value.trim();
-			if (save && name && name !== folder.name) Folders.renameFolder(folder.id, name);
-			else render();
+			if (!save || name === now || !saveName(name)) render();
 		};
 		input.addEventListener('keydown', e => {
 			if (e.isComposing) return;
@@ -183,11 +234,11 @@
 		const wrap = el('div', 'ytaq-feed-menu');
 		const toggle = el('button', 'ytaq-feed-menu-btn', '⋯');
 		toggle.type = 'button';
-		toggle.setAttribute('aria-label', 'フォルダの操作');
+		toggle.setAttribute('aria-label', folder ? 'フォルダの操作' : '列の操作');
 		const panel = el('div', 'ytaq-feed-menu-panel');
 		panel.hidden = true;
 
-		const index = folders.folders.findIndex(f => f.id === folder.id);
+		const index = folder ? folders.folders.findIndex(f => f.id === folder.id) : -1;
 		const action = (label, fn, disabled) => {
 			const b = el('button', 'ytaq-feed-menu-item', label);
 			b.type = 'button';
@@ -221,8 +272,12 @@
 			closeMenus();
 			Folders.deleteFolder(folder.id);
 		});
-		panel.append(
-			action('名前を変える', () => rename(folder, head)),
+		if (!folder) panel.append(action('名前を変える', () => rename(head, '列の名前', allName(), name => {
+			YTaqSettings.set('feedAllName', name === ALL_NAME ? '' : name);
+			return true;
+		})));
+		else panel.append(
+			action('名前を変える', () => rename(head, 'フォルダの名前', folder.name, name => name && Folders.renameFolder(folder.id, name))),
 			action('左へ', () => Folders.moveFolder(folder.id, -1), index === 0),
 			action('右へ', () => Folders.moveFolder(folder.id, 1), index === folders.folders.length - 1),
 			del
@@ -358,6 +413,14 @@
 		return [...old, ...newestFirst(fresh)];
 	}
 
+	function refreshAll(json) {
+		const top = merge([], entriesOf(json));
+		const last = top.length && allVideos ? allVideos.findIndex(e => e.id === top[top.length - 1].id) : -1;
+		const rest = last < 0 ? [] : allVideos.slice(last + 1);
+		allVideos = merge(top, rest);
+		if (!rest.length) allNext = lastToken(json);
+	}
+
 	async function loadAll() {
 		if (!window.YTaqInnertube) return;
 		if (allVideos && Date.now() - allAt < REUSE_MS) return;
@@ -365,8 +428,7 @@
 		try {
 			const json = await window.YTaqInnertube.call('browse', { browseId: 'FEsubscriptions' });
 			if (current !== allRun) return;
-			allVideos = merge([], entriesOf(json));
-			allNext = lastToken(json);
+			refreshAll(json);
 			allAt = Date.now();
 			allFailed = false;
 			render();
@@ -385,26 +447,14 @@
 		try {
 			const json = await window.YTaqInnertube.call('browse', { continuation: allNext });
 			if (run !== allRun) return;
-			const before = allVideos || [];
-			allVideos = merge(before, entriesOf(json));
+			allVideos = merge(allVideos || [], entriesOf(json));
 			allNext = lastToken(json);
-			if (!appendAll(before)) render();
+			render();
 		} catch (e) {
 			YTaq.warn('feed: subscriptions more', e.message);
 		} finally {
 			allMoreLoading = false;
 		}
-	}
-
-	function appendAll(before) {
-		const col = root.querySelector('.ytaq-feed-column[data-folder="' + ALL_ID + '"]');
-		if (!col || !before.length) return false;
-		for (let i = 0; i < before.length; i++) if (allVideos[i].id !== before[i].id) return false;
-		const list = col.querySelector('.ytaq-feed-list');
-		const added = allVideos.slice(before.length).filter(e => visible(e.v));
-		if (added.length) list.append(...added.map(e => item(e.id, e.v)));
-		col.querySelector('.ytaq-feed-column-count').textContent = allVideos.filter(e => visible(e.v)).length + ' 本';
-		return true;
 	}
 
 	function failedNote(retry) {
@@ -416,70 +466,90 @@
 		return p;
 	}
 
-	function folderEmpty(folder) {
-		if (!folder.channels.length) return 'チャンネルがまだ入っていません';
-		if (!feed || folder.channels.some(id => !feed.channels[id])) return '読み込み中…';
-		const ids = new Set(folder.channels);
-		const own = Object.values(feed.videos).filter(v => ids.has(v.channel));
-		if (own.some(v => !v.published)) return '読み込み中…';
-		if (own.length) return 'Shorts のほかに動画はありません';
-		if (folder.channels.every(id => feed.channels[id].failed)) return '動画を読み込めませんでした';
-		return '動画はありません';
+	function empty(text) {
+		return el('p', 'ytaq-feed-empty', text);
 	}
 
-	function allColumn() {
-		const col = el('section', 'ytaq-feed-column');
-		col.dataset.folder = ALL_ID;
-		const head = el('header', 'ytaq-feed-column-head');
-		const videos = allVideos ? allVideos.filter(e => visible(e.v)) : null;
-		head.append(el('span', 'ytaq-feed-column-name', '新着'), el('span', 'ytaq-feed-column-count', videos ? videos.length + ' 本' : ''));
-		const list = el('div', 'ytaq-feed-list');
-		if (videos && videos.length) list.append(...videos.map(e => item(e.id, e.v)));
-		else if (videos) list.append(el('p', 'ytaq-feed-empty', allVideos.length ? 'Shorts のほかに動画はありません' : '動画はありません'));
-		else if (allFailed) list.append(failedNote(() => {
+	function folderEmpty(folder) {
+		if (!folder.channels.length) return empty('チャンネルがまだ入っていません');
+		if (!feed || folder.channels.some(id => !feed.channels[id])) return null;
+		const ids = new Set(folder.channels);
+		const own = Object.values(feed.videos).filter(v => ids.has(v.channel));
+		if (own.some(v => !v.published)) return null;
+		if (own.length) return empty('Shorts のほかに動画はありません');
+		if (folder.channels.every(id => feed.channels[id].failed)) return empty('動画を読み込めませんでした');
+		return empty('動画はありません');
+	}
+
+	function allEmpty() {
+		if (allVideos) return empty(allVideos.length ? 'Shorts のほかに動画はありません' : '動画はありません');
+		if (!allFailed) return null;
+		return failedNote(() => {
 			allFailed = false;
 			render();
 			loadAll();
-		}));
-		else list.append(el('p', 'ytaq-feed-empty', '読み込み中…'));
-		list.addEventListener('scroll', () => {
-			if (list.scrollTop + list.clientHeight >= list.scrollHeight - 400) loadMoreAll();
 		});
-		col.append(head, list);
-		return col;
 	}
 
-	function column(folder) {
+	const columns = new Map();
+
+	function newColumn(id) {
 		const col = el('section', 'ytaq-feed-column');
-		col.dataset.folder = folder.id;
+		col.dataset.folder = id;
+		const list = el('div', 'ytaq-feed-list');
+		col.append(el('header', 'ytaq-feed-column-head'), list);
+		const c = { col, list, more: null };
+		list.addEventListener('scroll', () => {
+			if (c.more && list.scrollTop + list.clientHeight >= list.scrollHeight - 400) c.more();
+		});
+		return c;
+	}
+
+	function fillHead(c, name, count, folder) {
+		const head = c.col.querySelector('.ytaq-feed-column-head');
+		const key = JSON.stringify([name, folder && folder.id, folder && folders.folders.indexOf(folder), folders.folders.length]);
+		if (c.head !== key || !head.querySelector('.ytaq-feed-column-name')) {
+			c.head = key;
+			head.replaceChildren(el('span', 'ytaq-feed-column-name', name), el('span', 'ytaq-feed-column-count'), columnMenu(folder, head));
+		}
+		const out = head.querySelector('.ytaq-feed-column-count');
+		if (out.textContent !== count) out.textContent = count;
+	}
+
+	function fillAll(c) {
+		const videos = (allVideos || []).filter(e => visible(e.v));
+		fillHead(c, allName(), allVideos ? videos.length + ' 本' : '', null);
+		c.more = loadMoreAll;
+		fillList(c.list, videos, allEmpty);
+	}
+
+	function fillFolder(c, folder) {
+		fillHead(c, folder.name, folder.channels.length + ' ch', folder);
+		if (!feed && itemsIn(c.list).length) return;
 		const ids = new Set(folder.channels);
 		const videos = feed ? Object.keys(feed.videos)
 			.filter(id => ids.has(feed.videos[id].channel) && feed.videos[id].published && visible(feed.videos[id]))
-			.sort((a, b) => feed.videos[b].published - feed.videos[a].published) : [];
+			.sort((a, b) => feed.videos[b].published - feed.videos[a].published)
+			.map(id => ({ id, v: feed.videos[id] })) : [];
 		if (!shown[folder.id]) shown[folder.id] = PAGE;
-
-		const head = el('header', 'ytaq-feed-column-head');
-		head.append(el('span', 'ytaq-feed-column-name', folder.name), el('span', 'ytaq-feed-column-count', folder.channels.length + ' ch'), columnMenu(folder, head));
-		const list = el('div', 'ytaq-feed-list');
-		const more = () => {
-			const have = list.querySelectorAll('.ytaq-feed-item').length;
-			if (have >= videos.length) return;
-			const next = videos.slice(have, have + PAGE);
-			list.append(...next.map(id => item(id, feed.videos[id])));
-			shown[folder.id] = have + next.length;
+		const fill = () => fillList(c.list, videos.slice(0, shown[folder.id]), () => folderEmpty(folder));
+		c.more = () => {
+			if (shown[folder.id] >= videos.length) return;
+			shown[folder.id] += PAGE;
+			fill();
 		};
-		list.addEventListener('scroll', () => {
-			if (list.scrollTop + list.clientHeight >= list.scrollHeight - 200) more();
-		});
-		if (videos.length) list.append(...videos.slice(0, shown[folder.id]).map(id => item(id, feed.videos[id])));
-		else list.append(el('p', 'ytaq-feed-empty', folderEmpty(folder)));
-		col.append(head, list);
-		return col;
+		fill();
 	}
 
 	let pending = false;
 	let stale = true;
 	let withShorts = YTaqSettings.defaults('feedShorts');
+	const ALL_NAME = '新着';
+	let allNameSet = YTaqSettings.defaults('feedAllName');
+
+	function allName() {
+		return allNameSet || ALL_NAME;
+	}
 
 	function visible(v) {
 		if (withShorts) return true;
@@ -509,21 +579,26 @@
 			return;
 		}
 		pending = false;
-		const oldCols = root.querySelector('.ytaq-feed-columns');
-		const scrollX = oldCols ? oldCols.scrollLeft : 0;
-		const scrollY = {};
-		for (const c of root.querySelectorAll('.ytaq-feed-column')) {
-			const l = c.querySelector('.ytaq-feed-list');
-			if (l) scrollY[c.dataset.folder] = l.scrollTop;
+		if (!board.isConnected) root.replaceChildren(board);
+		const order = [ALL_ID, ...folders.folders.map(f => f.id)];
+		for (const [id, c] of columns) if (!order.includes(id)) {
+			c.col.remove();
+			columns.delete(id);
 		}
-		const cols = el('div', 'ytaq-feed-columns');
-		cols.append(allColumn(), ...folders.folders.map(column));
-		root.replaceChildren(cols);
-		cols.scrollLeft = scrollX;
-		for (const c of cols.querySelectorAll('.ytaq-feed-column')) {
-			const y = scrollY[c.dataset.folder];
-			if (y) c.querySelector('.ytaq-feed-list').scrollTop = y;
+		let at = board.firstElementChild;
+		for (const id of order) {
+			if (!columns.has(id)) columns.set(id, newColumn(id));
+			const { col, list } = columns.get(id);
+			if (col === at) {
+				at = at.nextElementSibling;
+				continue;
+			}
+			const y = list.scrollTop;
+			board.insertBefore(col, at);
+			list.scrollTop = y;
 		}
+		fillAll(columns.get(ALL_ID));
+		for (const f of folders.folders) fillFolder(columns.get(f.id), f);
 	}
 
 	root.addEventListener('focusout', () => {
@@ -570,6 +645,11 @@
 		resumeOn = !!v;
 		if (resumeOn && onPage() && !native) loadResume();
 		for (const a of root.querySelectorAll('a.ytaq-feed-item')) showResume(a);
+	});
+
+	YTaqSettings.watch('feedAllName', v => {
+		allNameSet = typeof v === 'string' ? v.trim() : '';
+		render();
 	});
 
 	YTaqSettings.watch('feedShorts', v => {

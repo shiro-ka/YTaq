@@ -8,7 +8,6 @@
 
 	YTaqStore.prime([KEY, HANDLES_KEY, OLD_KEY]);
 	const read = YTaqStore.get;
-	const write = YTaqStore.set;
 
 	function empty() {
 		return { folders: [], channels: {} };
@@ -46,9 +45,7 @@
 			pending.set(key, resolveHandleOnline(path).then(async id => {
 				pending.delete(key);
 				if (id) {
-					const latest = (await read([HANDLES_KEY]))[HANDLES_KEY] || {};
-					latest[key] = id;
-					await write({ [HANDLES_KEY]: latest });
+					await YTaqStore.update(HANDLES_KEY, m => Object.assign(m || {}, { [key]: id }));
 				}
 				return id;
 			}, e => {
@@ -86,20 +83,22 @@
 		if (!got[OLD_KEY]) return empty();
 		if (!migrating) {
 			migrating = migrate(got[OLD_KEY]).then(async ({ data, lost }) => {
-				await write({ [KEY]: data });
+				await YTaqStore.set({ [KEY]: data }, { ifMissing: true });
 				if (lost) console.warn('[YTaq] folder migration: unresolved', lost, OLD_KEY);
 				else await YTaqStore.remove(OLD_KEY);
-				return data;
+				return (await read([KEY]))[KEY] || data;
 			});
 		}
 		return migrating;
 	}
 
 	async function update(fn) {
-		const data = await get();
-		fn(data);
-		await write({ [KEY]: data });
-		return data;
+		await get();
+		return YTaqStore.update(KEY, d => {
+			const data = d || empty();
+			fn(data);
+			return data;
+		});
 	}
 
 	function createFolder(name) {
