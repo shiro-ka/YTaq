@@ -157,16 +157,6 @@
     },
     "default_title": "YT Aq"
   },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "icons/*"
-      ],
-      "matches": [
-        "https://www.youtube.com/*"
-      ]
-    }
-  ],
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true

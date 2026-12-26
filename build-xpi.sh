@@ -20,7 +20,7 @@ rm -f YTaq.xpi
 targets="manifest.json ytaq-palette.css ytaq-variables.css ytaq-style.css \
   core theme perf shorts background popup home watch rate title folder subscriptions mute loading options icons"
 if command -v zip >/dev/null; then
-  zip -r -FS YTaq.xpi $targets -x '*.DS_Store' -x 'perf/measure.js' >/dev/null
+  zip -r -FS YTaq.xpi $targets -x '*.DS_Store' -x 'perf/measure.js' -x 'icons/*.svg' >/dev/null
 else
   python3 - $targets <<'PY'
 import os, sys, zipfile
@@ -29,7 +29,7 @@ with zipfile.ZipFile('YTaq.xpi', 'w', zipfile.ZIP_DEFLATED) as z:
         paths = [t] if os.path.isfile(t) else \
             [os.path.join(d, f) for d, _, fs in os.walk(t) for f in fs]
         for p in paths:
-            if p.endswith('.DS_Store') or p == 'perf/measure.js':
+            if p.endswith('.DS_Store') or p == 'perf/measure.js' or p.endswith('.svg'):
                 continue
             z.write(p)
 PY
