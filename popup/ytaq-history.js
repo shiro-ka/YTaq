@@ -51,6 +51,7 @@
 	}
 
 	async function fetchTrackingFromInnertube(videoId) {
+		if (!window.YTaqInnertube.signedIn()) throw new Error('ログインしていない');
 		const json = await window.YTaqInnertube.once('player', { videoId, contentCheckOk: true, racyCheckOk: true });
 		const ctx = json.responseContext && json.responseContext.mainAppWebResponseContext;
 		if (ctx && ctx.loggedOut) throw new Error('ログアウト扱いで返ってきた');

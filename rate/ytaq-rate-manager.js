@@ -43,7 +43,7 @@
 		let json = fromPage(videoId);
 		if (!json) {
 			try {
-				json = await window.YTaqInnertube.call('player', { videoId, contentCheckOk: true, racyCheckOk: true });
+				json = await window.YTaqInnertube.read('player', { videoId, contentCheckOk: true, racyCheckOk: true });
 			} catch (e) {
 				YTaq.warn('rate: player', e.message);
 				return;

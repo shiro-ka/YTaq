@@ -77,8 +77,16 @@
 		return m ? m[1] : null;
 	}
 
+	function sapisidCookie() {
+		return readCookie('SAPISID') || readCookie('__Secure-3PAPISID') || readCookie('__Secure-1PAPISID');
+	}
+
+	function signedIn() {
+		return !!sapisidCookie();
+	}
+
 	async function sapisidHash() {
-		const sapisid = readCookie('SAPISID') || readCookie('__Secure-3PAPISID') || readCookie('__Secure-1PAPISID');
+		const sapisid = sapisidCookie();
 		if (!sapisid) return null;
 		const ts = Math.floor(Date.now() / 1000);
 		const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(ts + ' ' + sapisid + ' ' + ORIGIN));
@@ -99,8 +107,8 @@
 		};
 		if (!options || options.auth !== false) {
 			const auth = await sapisidHash();
-			if (!auth) throw new Error('no SAPISID');
-			headers.Authorization = auth;
+			if (!auth && !(options && options.guest)) throw new Error('no SAPISID');
+			if (auth) headers.Authorization = auth;
 		}
 		if (cfg.pageId) headers['X-Goog-PageId'] = cfg.pageId;
 		if (cfg.visitorData) headers['X-Goog-Visitor-Id'] = cfg.visitorData;
@@ -124,6 +132,10 @@
 		return res.json();
 	}
 
+	function read(path, body) {
+		return call(path, body, { guest: true });
+	}
+
 	waitConfig().then(cfg => {
 		if (cfg) YTaqStore.set({ [CLIENT_KEY]: { clientVersion: cfg.clientVersion, hl: cfg.hl, gl: cfg.gl } });
 	});
@@ -135,12 +147,12 @@
 		const key = path + ' ' + JSON.stringify(body);
 		const hit = shared.get(key);
 		if (hit && performance.now() - hit.at < SHARED_MS) return hit.promise;
-		const promise = call(path, body);
+		const promise = read(path, body);
 		shared.set(key, { at: performance.now(), promise });
 		promise.catch(() => shared.delete(key));
 		for (const [k, v] of shared) if (performance.now() - v.at >= SHARED_MS) shared.delete(k);
 		return promise;
 	}
 
-	window.YTaqInnertube = { config, waitConfig, call, once };
+	window.YTaqInnertube = { config, waitConfig, signedIn, call, read, once };
 })();

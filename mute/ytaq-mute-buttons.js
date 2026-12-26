@@ -15,7 +15,7 @@
 		}
 		if (out.id && !out.handle && window.YTaqInnertube) {
 			try {
-				const json = await window.YTaqInnertube.call('browse', { browseId: out.id });
+				const json = await window.YTaqInnertube.read('browse', { browseId: out.id });
 				const meta = json.metadata && json.metadata.channelMetadataRenderer;
 				if (meta) {
 					out.handle = handleOf(new URL(meta.vanityChannelUrl || meta.channelUrl || '', location.origin).pathname);
@@ -29,7 +29,7 @@
 	}
 
 	async function ownerOfVideo(videoId) {
-		const json = await window.YTaqInnertube.call('player', { videoId });
+		const json = await window.YTaqInnertube.read('player', { videoId });
 		const d = json.videoDetails || {};
 		const mf = (json.microformat && json.microformat.playerMicroformatRenderer) || {};
 		return { id: d.channelId || null, handle: handleOf(new URL(mf.ownerProfileUrl || '/', location.origin).pathname), name: d.author || '' };

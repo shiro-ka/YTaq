@@ -149,7 +149,7 @@
 			b.addEventListener('click', async () => {
 				b.disabled = true;
 				try {
-					const page = parsePage(await IT().call('next', { continuation: token }));
+					const page = parsePage(await IT().read('next', { continuation: token }));
 					b.remove();
 					box.append(...page.comments.map(c => row(c.p)));
 					if (page.next) box.append(moreButton('ほかの返信', page.next, box));
@@ -186,7 +186,7 @@
 		}
 
 		function renderWrite(params) {
-			if (!want.commentWrite || !params || writeBox.childElementCount) return;
+			if (!want.commentWrite || !params || !IT().signedIn() || writeBox.childElementCount) return;
 			const text = el('textarea', 'ytaq-popup-comments-text');
 			text.rows = 2;
 			text.placeholder = 'コメントを書く';
@@ -228,7 +228,7 @@
 			loading = true;
 			const mine = order;
 			try {
-				const page = parsePage(await IT().call('next', { continuation: token }));
+				const page = parsePage(await IT().read('next', { continuation: token }));
 				if (mine !== order) return;
 				const n = list.querySelector('.ytaq-popup-comments-note');
 				if (n) n.remove();

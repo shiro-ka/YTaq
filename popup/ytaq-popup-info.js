@@ -166,6 +166,7 @@
 		const saveDrop = want('save') ? dropdown('ytaq-popup-save', '保存', 'playlist_add', openSave) : null;
 
 		for (const b of [likeBtn, dislikeBtn, subBtn]) if (b) b.disabled = true;
+		if (saveDrop && !IT().signedIn()) saveDrop.btn.disabled = true;
 		if (descDrop) descDrop.btn.disabled = true;
 		if (likeBtn) actions.append(likeBtn);
 		if (dislikeBtn) actions.append(dislikeBtn);
@@ -303,7 +304,7 @@
 		const nextDone = !NEEDS_NEXT.some(want) ? null : IT().once('next', { videoId }).then(json => {
 			next = parseNext(json);
 			if (avatar && next.avatar) avatar.src = next.avatar;
-			for (const b of [likeBtn, dislikeBtn, subBtn]) if (b) b.disabled = false;
+			for (const b of [likeBtn, dislikeBtn, subBtn]) if (b) b.disabled = !IT().signedIn();
 			renderRating();
 			renderSubscribe();
 		}).catch(e => YTaq.warn('popup info: next', e.message));
