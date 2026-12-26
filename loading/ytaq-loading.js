@@ -93,7 +93,7 @@
 			looked = true;
 			const seen = onScreen(cards);
 			if (seen.length && seen.every(hasText) && seen.every(hasImage)) {
-				M.judge(seen);
+				M.judge(seen.filter(el => el.matches(M.VIDEOS)));
 				if (judged(onScreen(seen))) return true;
 			}
 		}
@@ -103,7 +103,7 @@
 		if (!textAt) textAt = now;
 		if (now - textAt > CARDS_MAX_MS) return true;
 		if (now - changedAt < QUIET_MS || !seen.every(hasText)) return false;
-		M.judge(seen);
+		M.judge(seen.filter(el => el.matches(M.VIDEOS)));
 		const left = seen.filter(el => !el.closest(HIDDEN));
 		return left.length > 0 && left.length === seen.length && judged(left) && left.every(hasImage);
 	}

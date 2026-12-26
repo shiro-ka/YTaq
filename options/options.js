@@ -338,6 +338,7 @@
 
 	const saved = {};
 	let loaded = false;
+	let saveTimer = 0;
 
 	async function loadAll() {
 		const names = new Set(fields().map(([path]) => path[0]));
@@ -373,22 +374,21 @@
 				values[n] = base && typeof base === 'object' && !Array.isArray(base) ? { ...base, ...value } : value;
 			}
 		}
-		let changed = false;
-		let broken = false;
+		const jobs = [];
 		for (const [n, value] of Object.entries(values)) {
 			if (skip.has(n)) continue;
 			const json = JSON.stringify(value);
-			if (saved[n] === json) continue;
 			const before = saved[n];
+			if (before === json) continue;
 			saved[n] = json;
-			try {
-				await S.merge(n, before === undefined ? undefined : JSON.parse(before), value);
-				changed = true;
-			} catch {
-				saved[n] = before;
-				broken = true;
-			}
+			jobs.push(S.merge(n, before === undefined ? undefined : JSON.parse(before), value).then(() => true, () => {
+				if (saved[n] === json) saved[n] = before;
+				return false;
+			}));
 		}
+		const done = await Promise.all(jobs);
+		const changed = done.includes(true);
+		const broken = done.includes(false);
 		if (broken) toast(FAILED, 'error');
 		else if (changed) toast('保存しました', 'success');
 		if (broken && !typing()) await loadAll();
@@ -401,7 +401,7 @@
 	}
 
 	async function refresh() {
-		if (!loaded || typing()) return;
+		if (!loaded || saveTimer || typing()) return;
 		const values = {};
 		const stale = new Set();
 		for (const n of Object.keys(saved)) {
@@ -417,10 +417,12 @@
 		updatePreviews();
 	}
 
-	let saveTimer = 0;
 	function saveSoon(delay) {
 		clearTimeout(saveTimer);
-		saveTimer = setTimeout(saveAll, delay || 0);
+		saveTimer = setTimeout(() => {
+			saveTimer = 0;
+			saveAll();
+		}, delay || 0);
 	}
 
 	async function resetPage(page) {
